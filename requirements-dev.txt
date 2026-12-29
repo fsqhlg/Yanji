@@ -1,0 +1,5 @@
+-r requirements.txt
+-r requirements-mcp.txt
+coverage==7.18.0
+ruff==0.17.8
+playwright==1.62.0

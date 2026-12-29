@@ -1,0 +1,294 @@
+{
+  "format": "yanji.research/2",
+  "id": 1,
+  "version": 9,
+  "topic": "星野计划要求设置几天的备份保留期？",
+  "model": "local/qwen3-1.7b",
+  "source": "notes",
+  "plan": [
+    "星野计划要求设置几天的备份保留期？"
+  ],
+  "skill": "brief",
+  "guide": {
+    "description": "围绕一个问题提炼可核对的结论。",
+    "instruction": "优先选择直接回答问题的资料，保留关键限定条件。若证据不足，指出缺口。不要推测。",
+    "min_sources": 1,
+    "name": "证据简报",
+    "target": 3
+  },
+  "hybrid": true,
+  "usage": {
+    "calls": 4,
+    "estimated": 0,
+    "input": 1894,
+    "output": 121
+  },
+  "queries": [
+    {
+      "ids": [
+        "D1"
+      ],
+      "query": "星野计划 备份保留期",
+      "tool": "search"
+    }
+  ],
+  "claims": [],
+  "evidence": [
+    {
+      "digest": "9a2bf9dadc2d424f50af04f584d5028dd1e9e6b724e77d9609abe58b7300d3da",
+      "end": 41,
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "start": 0,
+      "text": "星野计划第 7 次评审已完成。评审记录保留 30 天。备份保留期由负责人另行通知。",
+      "title": "星野计划验收",
+      "url": "urn:yanji:05481c54c3f8352dc747a59a062cb1aa1932d86b9e9fda3fdf5a2dad181a3713"
+    }
+  ],
+  "report": "回答里的数字和所问字段「备份保留期」没有出现在同一句原文中。 暂不自动给出结论，请核对下方原文。",
+  "end_reason": "材料未覆盖问题",
+  "status": "done",
+  "created": 1798340966.1176827,
+  "candidates": [
+    {
+      "digest": "9a2bf9dadc2d424f50af04f584d5028dd1e9e6b724e77d9609abe58b7300d3da",
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "text": "星野计划第 7 次评审已完成。评审记录保留 30 天。备份保留期由负责人另行通知。",
+      "title": "星野计划验收",
+      "url": "urn:yanji:05481c54c3f8352dc747a59a062cb1aa1932d86b9e9fda3fdf5a2dad181a3713"
+    }
+  ],
+  "verification": {
+    "claims": 0,
+    "linked": 0,
+    "spans": {
+      "D1": true
+    },
+    "intact": false
+  },
+  "reviews": {},
+  "events": [
+    {
+      "detail": "已保存研究目标与资料快照",
+      "kind": "create",
+      "seq": 1,
+      "at": 1798340966.1176827
+    },
+    {
+      "args": {
+        "questions": [
+          "星野计划要求设置几天的备份保留期？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "fcb07fede319d85d9699ccd103899332d3e0da6f5849ed7e82ab6a5afec34624",
+      "context": {
+        "before_bytes": 858,
+        "bytes": 858,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "plan"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 9348.48,
+      "phase": "decide",
+      "status": "running",
+      "step": 0,
+      "tool": "plan",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 286,
+        "output": 30
+      },
+      "seq": 2,
+      "at": 1798340975.471492
+    },
+    {
+      "args": {
+        "questions": [
+          "星野计划要求设置几天的备份保留期？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "fcb07fede319d85d9699ccd103899332d3e0da6f5849ed7e82ab6a5afec34624",
+      "detail": "拆分为 1 个研究问题",
+      "kind": "tool",
+      "ms": 0.37,
+      "phase": "act",
+      "status": "running",
+      "step": 1,
+      "tool": "plan",
+      "seq": 3,
+      "at": 1798340975.4771192
+    },
+    {
+      "args": {
+        "query": "星野计划 备份保留期"
+      },
+      "attempt": 1,
+      "binding": "003858464cdf1907f0d013545b8823602ebe1dda4cb7bfe8831b9543df5bcfa3",
+      "context": {
+        "before_bytes": 1353,
+        "bytes": 1353,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 10385.14,
+      "phase": "decide",
+      "status": "running",
+      "step": 1,
+      "tool": "search",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 386,
+        "output": 26
+      },
+      "seq": 4,
+      "at": 1798340985.8661706
+    },
+    {
+      "args": {
+        "query": "星野计划 备份保留期"
+      },
+      "attempt": 1,
+      "binding": "003858464cdf1907f0d013545b8823602ebe1dda4cb7bfe8831b9543df5bcfa3",
+      "detail": "检索「星野计划 备份保留期」新增 1 条候选",
+      "kind": "tool",
+      "ms": 11.47,
+      "phase": "act",
+      "status": "running",
+      "step": 2,
+      "tool": "search",
+      "seq": 5,
+      "at": 1798340985.8837416
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "2f861175534a31f903d9e9757ed874ad72f8a307a62926f8223bca4aab52f57c",
+      "context": {
+        "before_bytes": 1057,
+        "bytes": 1057,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "read"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 13985.85,
+      "phase": "decide",
+      "status": "running",
+      "step": 2,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 324,
+        "output": 20
+      },
+      "seq": 6,
+      "at": 1798340999.8740804
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "2f861175534a31f903d9e9757ed874ad72f8a307a62926f8223bca4aab52f57c",
+      "detail": "已读取 D1 · 星野计划验收",
+      "kind": "tool",
+      "ms": 0.3,
+      "phase": "act",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "seq": 7,
+      "at": 1798340999.8796399
+    },
+    {
+      "args": {
+        "reason": "missing"
+      },
+      "attempt": 1,
+      "binding": "f89d3a86cdcf4d63bb824e9eaf789e610888e97884572e08bbd5d510533e2075",
+      "context": {
+        "before_bytes": 3179,
+        "bytes": 3179,
+        "omitted": 0,
+        "spans": {
+          "D1": [
+            0,
+            41
+          ]
+        },
+        "stages": [],
+        "tools": [
+          "finish",
+          "abstain",
+          "search"
+        ]
+      },
+      "detail": "回答里的数字和所问字段「备份保留期」没有出现在同一句原文中。",
+      "guard": {
+        "check": "number_outside_field",
+        "detail": "回答里的数字和所问字段「备份保留期」没有出现在同一句原文中。",
+        "proposed": "finish",
+        "reason": "missing",
+        "refs": [
+          "D1"
+        ]
+      },
+      "kind": "decision",
+      "ms": 32113.7,
+      "phase": "decide",
+      "status": "running",
+      "step": 3,
+      "tool": "abstain",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 898,
+        "output": 45
+      },
+      "seq": 8,
+      "at": 1798341032.0019827
+    },
+    {
+      "args": {
+        "reason": "missing"
+      },
+      "attempt": 1,
+      "binding": "f89d3a86cdcf4d63bb824e9eaf789e610888e97884572e08bbd5d510533e2075",
+      "detail": "材料未覆盖问题",
+      "kind": "tool",
+      "ms": 0.47,
+      "phase": "act",
+      "status": "done",
+      "step": 4,
+      "tool": "abstain",
+      "seq": 9,
+      "at": 1798341032.009036
+    }
+  ],
+  "checksum": "12ede1c1c3342989fef457127c22af18d10489ff2f3f713d25a855fe8fa38275"
+}

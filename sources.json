@@ -1,0 +1,92 @@
+[
+  {
+    "title": "SQLite · 原子提交",
+    "url": "https://www.sqlite.org/atomiccommit.html",
+    "text": "长任务中断恢复时，可以利用事务的原子性，将步骤结果、事件和进度作为一次提交保存。崩溃后读取最近一次完整提交，丢弃没有提交的中间状态。"
+  },
+  {
+    "title": "LangGraph · 持久化执行",
+    "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution",
+    "text": "恢复长任务时，执行器可以从已保存的检查点重放步骤。应把外部副作用隔离成可记录结果的任务，避免恢复时重复提交请求。"
+  },
+  {
+    "title": "AWS · 幂等 API",
+    "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+    "text": "长任务恢复后重试外部请求时，可用唯一请求标识识别重复请求，避免重复产生副作用。服务端还要核对重试的参数是否和第一次一致。"
+  },
+  {
+    "title": "SQLite · WAL 与并发写入",
+    "url": "https://www.sqlite.org/wal.html",
+    "text": "WAL 允许读取和写入同时进行，但同一时间仍只有一个写者。把慢速的模型调用放在写事务之外，能够缩短其他任务等待写锁的时间。"
+  },
+  {
+    "title": "AWS · 超时、退避与抖动",
+    "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+    "text": "请求超时不代表远端没有执行。只重试暂时性故障，并设置重试上限、指数退避和随机抖动，降低多个客户端同时重试造成的负载尖峰。"
+  },
+  {
+    "title": "Anthropic · 上下文工程",
+    "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+    "text": "上下文管理要控制模型每一轮能看到的信息。压缩早期轨迹，保留目标、关键决定和未完成事项，按需读取完整资料，可以减少无关内容对当前判断的干扰。"
+  },
+  {
+    "title": "OpenAI · 对话状态",
+    "url": "https://platform.openai.com/docs/guides/conversation-state",
+    "text": "模型的上下文窗口需要容纳输入和输出。管理长对话时应为输出预留预算，记录实际用量，并在接近上限时压缩历史记录。"
+  },
+  {
+    "title": "OpenAI · 函数调用",
+    "url": "https://platform.openai.com/docs/guides/function-calling",
+    "text": "工具调用由模型提出函数名和参数，应用程序执行工具并将观察结果交回模型。严格的 JSON Schema 可以约束参数格式，调用权限仍需由应用校验。"
+  },
+  {
+    "title": "MCP · 工具协议",
+    "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+    "text": "MCP 客户端用 tools/list 发现工具，再用 tools/call 发起工具调用。宿主应向用户展示敏感操作，并提供拒绝执行的机会。"
+  },
+  {
+    "title": "OWASP · 提示词注入防护",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+    "text": "网页和检索结果都可能携带间接提示词注入。把外部内容标为不可信数据，限制工具权限并对敏感操作要求人工审批，不能只依赖系统提示词。"
+  },
+  {
+    "title": "OpenAI · 智能体安全",
+    "url": "https://platform.openai.com/docs/guides/agent-builder-safety",
+    "text": "降低提示词注入风险时，可以用结构化输出限制步骤之间传递的字段，并对高风险工具调用启用审批。外部内容不应直接拼进高优先级指令。"
+  },
+  {
+    "title": "OpenTelemetry · 链路追踪",
+    "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+    "text": "链路追踪用 Trace 表示一次完整任务，Span 记录各步骤的开始、结束与状态。为模型和工具分别记录延迟，可以定位耗时发生在哪个环节。"
+  },
+  {
+    "title": "LangGraph · 记忆",
+    "url": "https://docs.langchain.com/oss/python/langgraph/memory",
+    "text": "短期记忆服务于当前会话的执行状态，长期记忆需要跨会话保存并按需检索。跨任务复用资料时应绑定来源、适用范围和时间。"
+  },
+  {
+    "title": "SQLite · FTS5 与 BM25",
+    "url": "https://www.sqlite.org/fts5.html",
+    "text": "BM25 用词频、逆文档频率和文档长度为检索结果打分。可以为标题和正文指定不同权重。分词策略会影响中文检索的召回率。"
+  },
+  {
+    "title": "Anthropic · 智能体评测",
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+    "text": "评测智能体需要检查最终结果和执行轨迹。将确定性的格式校验、模型评分与人工复核分开，能避免把可解析误当作回答正确。"
+  },
+  {
+    "title": "OpenAI · 评测实践",
+    "url": "https://platform.openai.com/docs/guides/evaluation-best-practices",
+    "text": "持续评测应覆盖常见问题、边界场景和失败样例，并在修改提示词、工具或模型后重复运行。比较质量时还应记录延迟和成本。"
+  },
+  {
+    "title": "LangGraph · 人工介入",
+    "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+    "text": "人工审批可以在敏感工具调用前中断任务，再根据用户的决定恢复。恢复时节点可能从头执行，因此中断前的副作用需要满足幂等要求。"
+  },
+  {
+    "title": "AWS SQS · 可见性超时",
+    "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+    "text": "工作进程领取消息后，可见性超时会暂时阻止其他消费者获取同一消息。进程崩溃或处理过慢时可能再次投递，所以需要限制租约和处理重复消息。"
+  }
+]

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f9f6" />
+    <title>研迹 · 研究工作台</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" type="module"></script>
+  </head>
+  <body>
+    <aside id="rail" aria-label="工作区导航">
+      <a class="brand" href="#new"
+        ><img src="/static/mark.svg" width="34" height="34" alt="" />研迹 <span>YANJI</span></a
+      >
+      <button class="primary new" id="new"><i data-icon="plus"></i>新建研究 <kbd>Ctrl K</kbd></button>
+      <button class="nav" id="memory">
+        <i data-icon="bookmark"></i>证据收藏 <span id="memCount"></span>
+      </button>
+      <button class="nav" id="replay"><i data-icon="history"></i>运行回放<i data-icon="right"></i></button>
+      <div class="rule"></div>
+      <div class="railHeading">
+        <span>研究记录</span
+        ><button class="icon" id="find" aria-label="搜索研究记录"><i data-icon="search"></i></button>
+      </div>
+      <input
+        class="hide"
+        id="filter"
+        type="search"
+        placeholder="搜索已载入的任务"
+        aria-label="搜索已载入任务"
+      />
+      <nav id="history" aria-label="研究记录"></nav>
+      <footer>
+        <button class="nav" id="diagnostics">
+          <i data-icon="settings"></i>运行环境 <i data-icon="right"></i>
+        </button>
+      </footer>
+    </aside>
+    <button class="hide" id="shade" aria-label="关闭侧栏"></button>
+    <main>
+      <header>
+        <button class="icon" id="menu" aria-label="切换侧栏"><i data-icon="sidebar"></i></button>
+        <a href="#new" class="muted">研究工作台</a><i data-icon="right"></i
+        ><span id="current">新建研究</span>
+        <div class="spacer"></div>
+        <button class="link" id="guide"><i data-icon="help"></i>使用指南</button>
+      </header>
+      <div id="compose" class="page">
+        <div class="intro">
+          <svg id="contour" viewBox="0 0 460 185" aria-hidden="true"></svg>
+          <div class="eyebrow"><span></span>研究工作台</div>
+          <h1>今天想研究什么？</h1>
+          <p>从问题出发，逐条核对证据，保留每一步研究记录。</p>
+        </div>
+        <form id="study" autocomplete="off" inert>
+          <div class="editor">
+            <textarea
+              id="topic"
+              required
+              maxlength="200"
+              rows="4"
+              aria-label="研究问题"
+              placeholder="输入具体问题，或选择下方的示例开始研究…"
+            ></textarea>
+            <div id="attachments" hidden>
+              <label class="pick"
+                ><i data-icon="paperclip"></i>选择 TXT / Markdown 文件<input
+                  id="files"
+                  type="file"
+                  multiple
+                  accept=".txt,.md,text/plain,text/markdown"
+              /></label>
+              <span class="muted">最多 6 份 · 合计 4 万字符</span>
+              <div id="filelist"></div>
+            </div>
+            <div class="toolbar">
+              <label class="select"
+                ><i data-icon="book"></i
+                ><select id="source" aria-label="资料来源">
+                  <option value="library">内置资料库</option>
+                  <option value="notes">我的文档</option>
+                  <option value="arxiv">arXiv 论文</option>
+                  <option value="wiki">中文维基</option></select
+                ><i data-icon="down"></i
+              ></label>
+              <label class="select"
+                ><i data-icon="layers"></i
+                ><select id="skill" aria-label="研究方式">
+                  <option value="brief">证据简报</option>
+                  <option value="compare">交叉核对</option></select
+                ><i data-icon="down"></i
+              ></label>
+              <button
+                class="optionButton"
+                type="button"
+                id="options"
+                aria-expanded="false"
+                aria-controls="settings"
+              >
+                <i data-icon="sliders"></i>设置
+              </button>
+              <span class="spacer"></span><span id="count">0 / 200</span>
+            </div>
+            <div id="settings" hidden>
+              <label><input type="checkbox" id="model" />模型决策 <small id="modelName"></small></label>
+              <div id="budgetSetting" hidden>
+                <label>任务预算
+                  <input id="tokenBudget" type="number" min="1" step="1" required disabled
+                    aria-describedby="budgetHelp" /> tokens
+                </label>
+                <small id="budgetHelp"></small>
+              </div>
+              <label
+                ><input type="checkbox" id="hybrid" />混合检索 <small id="hybridNote"></small
+              ></label>
+              <label
+                ><input type="checkbox" id="recall" />调用证据收藏
+                <small>只检索手动保存的片段</small></label
+              >
+            </div>
+            <div class="editorFoot">
+              <div class="policy"><span class="dot live"></span><span id="policy"></span></div>
+              <button type="button" id="stepStart" class="secondary" disabled>
+                <i data-icon="step"></i>单步运行
+              </button>
+              <button id="start" class="primary" disabled>开始研究<i data-icon="arrow"></i></button>
+            </div>
+          </div>
+          <p id="scope" class="hint"></p>
+          <div id="pendingCreate" class="hint" role="status" hidden>
+            <span id="retryMessage"></span>
+            <button type="button" id="separate" class="link">改为新任务</button>
+          </div>
+        </form>
+        <div class="row exampleHeading">
+          <h2>试试这些问题</h2>
+          <button class="link" id="shuffle"><i data-icon="refresh"></i>换一组</button>
+        </div>
+        <div id="examples"></div>
+      </div>
+      <section id="studyPage" class="page" hidden></section>
+      <section id="savedPage" class="page" hidden></section>
+      <section id="empty" class="page" hidden></section>
+      <noscript>请打开 JavaScript 以使用研究工作台。</noscript>
+    </main>
+    <div id="notice" hidden role="status" aria-live="polite"></div>
+    <dialog id="modal">
+      <div class="row">
+        <h2 id="caption"></h2>
+        <button class="icon" aria-label="关闭" id="close"><i data-icon="x"></i></button>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+  </body>
+</html>

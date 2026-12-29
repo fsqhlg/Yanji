@@ -1,0 +1,305 @@
+{
+  "format": "yanji.research/2",
+  "id": 1,
+  "version": 9,
+  "topic": "星野计划要求设置几天的备份保留期？",
+  "model": "local/qwen3-1.7b",
+  "source": "notes",
+  "plan": [
+    "星野计划要求设置几天的备份保留期？"
+  ],
+  "skill": "brief",
+  "guide": {
+    "description": "围绕一个问题提炼可核对的结论。",
+    "instruction": "优先选择直接回答问题的资料，保留关键限定条件。若证据不足，指出缺口。不要推测。",
+    "min_sources": 1,
+    "name": "证据简报",
+    "target": 3
+  },
+  "hybrid": true,
+  "usage": {
+    "calls": 4,
+    "estimated": 0,
+    "input": 1735,
+    "output": 121
+  },
+  "queries": [
+    {
+      "ids": [
+        "D1"
+      ],
+      "query": "星野计划 备份保留期",
+      "tool": "search"
+    }
+  ],
+  "claims": [
+    {
+      "refs": [
+        "D1"
+      ],
+      "text": "星野计划要求设置 30 天的备份保留期。"
+    }
+  ],
+  "evidence": [
+    {
+      "digest": "9a2bf9dadc2d424f50af04f584d5028dd1e9e6b724e77d9609abe58b7300d3da",
+      "end": 41,
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "start": 0,
+      "text": "星野计划第 7 次评审已完成。评审记录保留 30 天。备份保留期由负责人另行通知。",
+      "title": "星野计划验收",
+      "url": "urn:yanji:05481c54c3f8352dc747a59a062cb1aa1932d86b9e9fda3fdf5a2dad181a3713"
+    }
+  ],
+  "report": "星野计划要求设置 30 天的备份保留期。 [D1]",
+  "end_reason": "模型归纳",
+  "status": "done",
+  "created": 1798340329.408895,
+  "candidates": [
+    {
+      "digest": "9a2bf9dadc2d424f50af04f584d5028dd1e9e6b724e77d9609abe58b7300d3da",
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "text": "星野计划第 7 次评审已完成。评审记录保留 30 天。备份保留期由负责人另行通知。",
+      "title": "星野计划验收",
+      "url": "urn:yanji:05481c54c3f8352dc747a59a062cb1aa1932d86b9e9fda3fdf5a2dad181a3713"
+    }
+  ],
+  "verification": {
+    "claims": 1,
+    "linked": 1,
+    "spans": {
+      "D1": true
+    },
+    "intact": true
+  },
+  "reviews": {},
+  "events": [
+    {
+      "detail": "已保存研究目标与资料快照",
+      "kind": "create",
+      "seq": 1,
+      "at": 1798340329.408895
+    },
+    {
+      "args": {
+        "questions": [
+          "星野计划要求设置几天的备份保留期？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "fcb07fede319d85d9699ccd103899332d3e0da6f5849ed7e82ab6a5afec34624",
+      "context": {
+        "before_bytes": 858,
+        "bytes": 858,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "plan"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 11171.19,
+      "phase": "decide",
+      "status": "running",
+      "step": 0,
+      "tool": "plan",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 286,
+        "output": 30
+      },
+      "seq": 2,
+      "at": 1798340340.5852606
+    },
+    {
+      "args": {
+        "questions": [
+          "星野计划要求设置几天的备份保留期？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "fcb07fede319d85d9699ccd103899332d3e0da6f5849ed7e82ab6a5afec34624",
+      "detail": "拆分为 1 个研究问题",
+      "kind": "tool",
+      "ms": 0.37,
+      "phase": "act",
+      "status": "running",
+      "step": 1,
+      "tool": "plan",
+      "seq": 3,
+      "at": 1798340340.5928245
+    },
+    {
+      "args": {
+        "query": "星野计划 备份保留期"
+      },
+      "attempt": 1,
+      "binding": "003858464cdf1907f0d013545b8823602ebe1dda4cb7bfe8831b9543df5bcfa3",
+      "context": {
+        "before_bytes": 1353,
+        "bytes": 1353,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 13114.45,
+      "phase": "decide",
+      "status": "running",
+      "step": 1,
+      "tool": "search",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 386,
+        "output": 26
+      },
+      "seq": 4,
+      "at": 1798340353.7111444
+    },
+    {
+      "args": {
+        "query": "星野计划 备份保留期"
+      },
+      "attempt": 1,
+      "binding": "003858464cdf1907f0d013545b8823602ebe1dda4cb7bfe8831b9543df5bcfa3",
+      "detail": "检索「星野计划 备份保留期」新增 1 条候选",
+      "kind": "tool",
+      "ms": 8.81,
+      "phase": "act",
+      "status": "running",
+      "step": 2,
+      "tool": "search",
+      "seq": 5,
+      "at": 1798340353.7593267
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "2f861175534a31f903d9e9757ed874ad72f8a307a62926f8223bca4aab52f57c",
+      "context": {
+        "before_bytes": 1057,
+        "bytes": 1057,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "read"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 10848.3,
+      "phase": "decide",
+      "status": "running",
+      "step": 2,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 324,
+        "output": 20
+      },
+      "seq": 6,
+      "at": 1798340364.6124203
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "2f861175534a31f903d9e9757ed874ad72f8a307a62926f8223bca4aab52f57c",
+      "detail": "已读取 D1 · 星野计划验收",
+      "kind": "tool",
+      "ms": 0.47,
+      "phase": "act",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "seq": 7,
+      "at": 1798340364.6514487
+    },
+    {
+      "args": {
+        "claims": [
+          {
+            "refs": [
+              "D1"
+            ],
+            "text": "星野计划要求设置 30 天的备份保留期。"
+          }
+        ]
+      },
+      "attempt": 1,
+      "binding": "a3ad7442f6d79a869b7b7ca4d37ac3ba20cefe18bfad9c0c9754182b8457f6d4",
+      "context": {
+        "before_bytes": 2534,
+        "bytes": 2534,
+        "omitted": 0,
+        "spans": {
+          "D1": [
+            0,
+            41
+          ]
+        },
+        "stages": [],
+        "tools": [
+          "finish",
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 21797.42,
+      "phase": "decide",
+      "status": "running",
+      "step": 3,
+      "tool": "finish",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 739,
+        "output": 45
+      },
+      "seq": 8,
+      "at": 1798340386.4526255
+    },
+    {
+      "args": {
+        "claims": [
+          {
+            "refs": [
+              "D1"
+            ],
+            "text": "星野计划要求设置 30 天的备份保留期。"
+          }
+        ]
+      },
+      "attempt": 1,
+      "binding": "a3ad7442f6d79a869b7b7ca4d37ac3ba20cefe18bfad9c0c9754182b8457f6d4",
+      "detail": "已生成 1 条带引用的结果",
+      "kind": "tool",
+      "ms": 0.45,
+      "phase": "act",
+      "status": "done",
+      "step": 4,
+      "tool": "finish",
+      "seq": 9,
+      "at": 1798340386.461559
+    }
+  ],
+  "checksum": "1c8c188f5e448946f3d0df887b278574b5203067ab882d7b2917c9db6600bcde"
+}

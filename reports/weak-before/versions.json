@@ -1,0 +1,405 @@
+{
+  "format": "yanji.research/2",
+  "id": 1,
+  "version": 11,
+  "topic": "青屿项目最终核定的配额是多少？",
+  "model": "local/qwen3-1.7b",
+  "source": "notes",
+  "plan": [
+    "青屿项目最终核定的配额是多少？"
+  ],
+  "skill": "compare",
+  "guide": {
+    "description": "对比至少两个不同来源，检查共识和适用边界。",
+    "instruction": "至少对照两个不同出处，逐条说明两者的范围和差异。没有明确矛盾时不要臆造争议。区分一手材料与转述。",
+    "min_sources": 2,
+    "name": "交叉核对",
+    "target": 4
+  },
+  "hybrid": true,
+  "usage": {
+    "calls": 5,
+    "estimated": 0,
+    "input": 2369,
+    "output": 177
+  },
+  "queries": [
+    {
+      "ids": [
+        "D1",
+        "D2"
+      ],
+      "query": "青屿项目最终核定的配额",
+      "tool": "search"
+    }
+  ],
+  "claims": [
+    {
+      "refs": [
+        "D1"
+      ],
+      "text": "青屿项目最终核定的配额为 17 项，原草案作废。"
+    },
+    {
+      "refs": [
+        "D2"
+      ],
+      "text": "青屿项目原计划配额为 42 项，此稿仅供讨论。"
+    }
+  ],
+  "evidence": [
+    {
+      "digest": "3d7031c720046ced34ca019b966ed6bfb2eaeb0667c76692fba084a5831ec822",
+      "end": 23,
+      "id": "D2",
+      "offset": 0,
+      "origin": "notes",
+      "start": 0,
+      "text": "青屿项目原计划配额为 42 项，此稿仅供讨论。",
+      "title": "青屿草案",
+      "url": "urn:yanji:de8166e452a8e4e02cfbc805ba247c742b96a9ed86075d276a8165a57a0946f7"
+    },
+    {
+      "digest": "5cbcee0d36eb11e0e7957e934668b0e84057cb002e0ec3222b13a6c5510a4fef",
+      "end": 23,
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "start": 0,
+      "text": "青屿项目配额最终核定为 17 项，原草案作废。",
+      "title": "青屿批复",
+      "url": "urn:yanji:43a69f0d0e3ce815ffb449f47d8e8fbda525645ed6e43930bd508ba6484f66e4"
+    }
+  ],
+  "report": "青屿项目最终核定的配额为 17 项，原草案作废。 [D1]\n\n青屿项目原计划配额为 42 项，此稿仅供讨论。 [D2]",
+  "end_reason": "模型归纳",
+  "status": "done",
+  "created": 1798340386.4787652,
+  "candidates": [
+    {
+      "digest": "5cbcee0d36eb11e0e7957e934668b0e84057cb002e0ec3222b13a6c5510a4fef",
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "text": "青屿项目配额最终核定为 17 项，原草案作废。",
+      "title": "青屿批复",
+      "url": "urn:yanji:43a69f0d0e3ce815ffb449f47d8e8fbda525645ed6e43930bd508ba6484f66e4"
+    },
+    {
+      "digest": "3d7031c720046ced34ca019b966ed6bfb2eaeb0667c76692fba084a5831ec822",
+      "id": "D2",
+      "offset": 0,
+      "origin": "notes",
+      "text": "青屿项目原计划配额为 42 项，此稿仅供讨论。",
+      "title": "青屿草案",
+      "url": "urn:yanji:de8166e452a8e4e02cfbc805ba247c742b96a9ed86075d276a8165a57a0946f7"
+    }
+  ],
+  "verification": {
+    "claims": 2,
+    "linked": 2,
+    "spans": {
+      "D2": true,
+      "D1": true
+    },
+    "intact": true
+  },
+  "reviews": {},
+  "events": [
+    {
+      "detail": "已保存研究目标与资料快照",
+      "kind": "create",
+      "seq": 1,
+      "at": 1798340386.4787652
+    },
+    {
+      "args": {
+        "questions": [
+          "青屿项目最终核定的配额是多少？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "d830e0caf3e67bb6b8eb8208e510cb9f48c7d3733f54ae40deae3869a35d1c4c",
+      "context": {
+        "before_bytes": 852,
+        "bytes": 852,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "plan"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 10770.16,
+      "phase": "decide",
+      "status": "running",
+      "step": 0,
+      "tool": "plan",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 285,
+        "output": 29
+      },
+      "seq": 2,
+      "at": 1798340397.2530468
+    },
+    {
+      "args": {
+        "questions": [
+          "青屿项目最终核定的配额是多少？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "d830e0caf3e67bb6b8eb8208e510cb9f48c7d3733f54ae40deae3869a35d1c4c",
+      "detail": "拆分为 1 个研究问题",
+      "kind": "tool",
+      "ms": 0.47,
+      "phase": "act",
+      "status": "running",
+      "step": 1,
+      "tool": "plan",
+      "seq": 3,
+      "at": 1798340397.2599874
+    },
+    {
+      "args": {
+        "query": "青屿项目最终核定的配额"
+      },
+      "attempt": 1,
+      "binding": "2e791845bec73b20ed8ae9bec44ec3dc2592f78e0db2ab60855b88cc30ecea85",
+      "context": {
+        "before_bytes": 1368,
+        "bytes": 1368,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 12301.93,
+      "phase": "decide",
+      "status": "running",
+      "step": 1,
+      "tool": "search",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 392,
+        "output": 26
+      },
+      "seq": 4,
+      "at": 1798340409.5672274
+    },
+    {
+      "args": {
+        "query": "青屿项目最终核定的配额"
+      },
+      "attempt": 1,
+      "binding": "2e791845bec73b20ed8ae9bec44ec3dc2592f78e0db2ab60855b88cc30ecea85",
+      "detail": "检索「青屿项目最终核定的配额」新增 2 条候选",
+      "kind": "tool",
+      "ms": 11.82,
+      "phase": "act",
+      "status": "running",
+      "step": 2,
+      "tool": "search",
+      "seq": 5,
+      "at": 1798340409.5914042
+    },
+    {
+      "args": {
+        "id": "D2"
+      },
+      "attempt": 1,
+      "binding": "688c8d1ab5bf781feeb2c28b6af939981bd2e44d4a4141a8bf47c9f8d5372389",
+      "context": {
+        "before_bytes": 1097,
+        "bytes": 1097,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "read"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 10375.37,
+      "phase": "decide",
+      "status": "running",
+      "step": 2,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 336,
+        "output": 20
+      },
+      "seq": 6,
+      "at": 1798340419.9767156
+    },
+    {
+      "args": {
+        "id": "D2"
+      },
+      "attempt": 1,
+      "binding": "688c8d1ab5bf781feeb2c28b6af939981bd2e44d4a4141a8bf47c9f8d5372389",
+      "detail": "已读取 D2 · 青屿草案",
+      "kind": "tool",
+      "ms": 0.44,
+      "phase": "act",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "seq": 7,
+      "at": 1798340419.9839501
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "8a35e996bda08785f28d7beee415e7445ff82a949df12ecfb5a0c52825cfcfcb",
+      "context": {
+        "before_bytes": 2094,
+        "bytes": 2094,
+        "omitted": 0,
+        "spans": {
+          "D2": [
+            0,
+            23
+          ]
+        },
+        "stages": [],
+        "tools": [
+          "read",
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 13807.93,
+      "phase": "decide",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 587,
+        "output": 20
+      },
+      "seq": 8,
+      "at": 1798340433.7997258
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "8a35e996bda08785f28d7beee415e7445ff82a949df12ecfb5a0c52825cfcfcb",
+      "detail": "已读取 D1 · 青屿批复",
+      "kind": "tool",
+      "ms": 0.52,
+      "phase": "act",
+      "status": "running",
+      "step": 4,
+      "tool": "read",
+      "seq": 9,
+      "at": 1798340433.810059
+    },
+    {
+      "args": {
+        "claims": [
+          {
+            "refs": [
+              "D1"
+            ],
+            "text": "青屿项目最终核定的配额为 17 项，原草案作废。"
+          },
+          {
+            "refs": [
+              "D2"
+            ],
+            "text": "青屿项目原计划配额为 42 项，此稿仅供讨论。"
+          }
+        ]
+      },
+      "attempt": 1,
+      "binding": "c254e70e29b83d161c5901fa017d4b240724573fe0ad907ec7b8857ae6948cd2",
+      "context": {
+        "before_bytes": 2676,
+        "bytes": 2602,
+        "omitted": 1,
+        "spans": {
+          "D1": [
+            0,
+            23
+          ],
+          "D2": [
+            0,
+            23
+          ]
+        },
+        "stages": [
+          "window"
+        ],
+        "tools": [
+          "finish",
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 26070.07,
+      "phase": "decide",
+      "status": "running",
+      "step": 4,
+      "tool": "finish",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 769,
+        "output": 82
+      },
+      "seq": 10,
+      "at": 1798340459.8900821
+    },
+    {
+      "args": {
+        "claims": [
+          {
+            "refs": [
+              "D1"
+            ],
+            "text": "青屿项目最终核定的配额为 17 项，原草案作废。"
+          },
+          {
+            "refs": [
+              "D2"
+            ],
+            "text": "青屿项目原计划配额为 42 项，此稿仅供讨论。"
+          }
+        ]
+      },
+      "attempt": 1,
+      "binding": "c254e70e29b83d161c5901fa017d4b240724573fe0ad907ec7b8857ae6948cd2",
+      "detail": "已生成 2 条带引用的结果",
+      "kind": "tool",
+      "ms": 0.68,
+      "phase": "act",
+      "status": "done",
+      "step": 5,
+      "tool": "finish",
+      "seq": 11,
+      "at": 1798340459.8954527
+    }
+  ],
+  "checksum": "70a643c40260d4a723105fc7899a9dcbea5a9a2dc65dfecf2beec8824f4ae386"
+}

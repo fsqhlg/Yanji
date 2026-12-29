@@ -1,0 +1,408 @@
+{
+  "format": "yanji.research/2",
+  "id": 1,
+  "version": 11,
+  "topic": "长任务中断后如何恢复并避免重复请求？",
+  "model": "local/qwen3-1.7b",
+  "source": "library",
+  "plan": [
+    "长任务中断后如何恢复并避免重复请求？"
+  ],
+  "skill": "brief",
+  "guide": {
+    "description": "围绕一个问题提炼可核对的结论。",
+    "instruction": "优先选择直接回答问题的资料，保留关键限定条件。若证据不足，指出缺口。不要推测。",
+    "min_sources": 1,
+    "name": "证据简报",
+    "target": 3
+  },
+  "hybrid": true,
+  "usage": {
+    "calls": 5,
+    "estimated": 0,
+    "input": 2758,
+    "output": 199
+  },
+  "queries": [
+    {
+      "ids": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "query": "长任务中断后如何恢复并避免重复请求",
+      "tool": "search"
+    }
+  ],
+  "claims": [
+    {
+      "refs": [
+        "D3"
+      ],
+      "text": "长任务中断后恢复时，执行器可以从已保存的检查点重放步骤，以避免重复提交请求。"
+    },
+    {
+      "refs": [
+        "D1"
+      ],
+      "text": "服务端在重试外部请求时，可通过唯一请求标识识别重复请求，并核对重试参数是否与第一次一致，以避免重复产生副作用。"
+    }
+  ],
+  "evidence": [
+    {
+      "digest": "dc8346fa6971ea4cd71b628e0dbb6fc042068f70a5c81afcbaf9fb6ed38ebc8a",
+      "end": 60,
+      "id": "D1",
+      "offset": 0,
+      "origin": "library",
+      "start": 0,
+      "text": "长任务恢复后重试外部请求时，可用唯一请求标识识别重复请求，避免重复产生副作用。服务端还要核对重试的参数是否和第一次一致。",
+      "title": "AWS · 幂等 API",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    },
+    {
+      "digest": "da50c990806c27b1e6d7a60f50a2294afa779c1c296a2e45066b23d2c21c5d6d",
+      "end": 56,
+      "id": "D3",
+      "offset": 0,
+      "origin": "library",
+      "start": 0,
+      "text": "恢复长任务时，执行器可以从已保存的检查点重放步骤。应把外部副作用隔离成可记录结果的任务，避免恢复时重复提交请求。",
+      "title": "LangGraph · 持久化执行",
+      "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
+    }
+  ],
+  "report": "长任务中断后恢复时，执行器可以从已保存的检查点重放步骤，以避免重复提交请求。 [D3]\n\n服务端在重试外部请求时，可通过唯一请求标识识别重复请求，并核对重试参数是否与第一次一致，以避免重复产生副作用。 [D1]",
+  "end_reason": "模型归纳",
+  "status": "done",
+  "created": 1798357760.2025466,
+  "candidates": [
+    {
+      "digest": "dc8346fa6971ea4cd71b628e0dbb6fc042068f70a5c81afcbaf9fb6ed38ebc8a",
+      "id": "D1",
+      "offset": 0,
+      "origin": "library",
+      "text": "长任务恢复后重试外部请求时，可用唯一请求标识识别重复请求，避免重复产生副作用。服务端还要核对重试的参数是否和第一次一致。",
+      "title": "AWS · 幂等 API",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    },
+    {
+      "digest": "da50c990806c27b1e6d7a60f50a2294afa779c1c296a2e45066b23d2c21c5d6d",
+      "id": "D3",
+      "offset": 0,
+      "origin": "library",
+      "text": "恢复长任务时，执行器可以从已保存的检查点重放步骤。应把外部副作用隔离成可记录结果的任务，避免恢复时重复提交请求。",
+      "title": "LangGraph · 持久化执行",
+      "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
+    }
+  ],
+  "verification": {
+    "claims": 2,
+    "linked": 2,
+    "spans": {
+      "D1": true,
+      "D3": true
+    },
+    "intact": true
+  },
+  "reviews": {},
+  "events": [
+    {
+      "detail": "已保存研究目标与资料快照",
+      "kind": "create",
+      "seq": 1,
+      "at": 1798357760.2025466
+    },
+    {
+      "args": {
+        "questions": [
+          "长任务中断后如何恢复并避免重复请求？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "a3c885a3cf8bc1960de833dccb836011adbb43025fdb646657a5fdfc1bf9b438",
+      "context": {
+        "before_bytes": 861,
+        "bytes": 861,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "plan"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 6186.46,
+      "phase": "decide",
+      "status": "running",
+      "step": 0,
+      "tool": "plan",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 286,
+        "output": 30
+      },
+      "seq": 2,
+      "at": 1798357766.3944683
+    },
+    {
+      "args": {
+        "questions": [
+          "长任务中断后如何恢复并避免重复请求？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "a3c885a3cf8bc1960de833dccb836011adbb43025fdb646657a5fdfc1bf9b438",
+      "detail": "拆分为 1 个研究问题",
+      "kind": "tool",
+      "ms": 0.27,
+      "phase": "act",
+      "status": "running",
+      "step": 1,
+      "tool": "plan",
+      "seq": 3,
+      "at": 1798357766.4010143
+    },
+    {
+      "args": {
+        "query": "长任务中断后如何恢复并避免重复请求"
+      },
+      "attempt": 1,
+      "binding": "da5528b9e76308a8635793d25fac82425f7e3d6a8cad6aabaf2a275ab66d4c0d",
+      "context": {
+        "before_bytes": 1365,
+        "bytes": 1365,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 6247.73,
+      "phase": "decide",
+      "status": "running",
+      "step": 1,
+      "tool": "search",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 385,
+        "output": 28
+      },
+      "seq": 4,
+      "at": 1798357772.6531854
+    },
+    {
+      "args": {
+        "query": "长任务中断后如何恢复并避免重复请求"
+      },
+      "attempt": 1,
+      "binding": "da5528b9e76308a8635793d25fac82425f7e3d6a8cad6aabaf2a275ab66d4c0d",
+      "detail": "检索「长任务中断后如何恢复并避免重复请求」新增 3 条候选",
+      "kind": "tool",
+      "ms": 406.87,
+      "phase": "act",
+      "status": "running",
+      "step": 2,
+      "tool": "search",
+      "seq": 5,
+      "at": 1798357773.068314
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "dc286a2f99d6f93638595e31a83b6ca62cc719e4761e8ce408b2f99264439db9",
+      "context": {
+        "before_bytes": 1230,
+        "bytes": 1230,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "read"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 6596.96,
+      "phase": "decide",
+      "status": "running",
+      "step": 2,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 370,
+        "output": 20
+      },
+      "seq": 6,
+      "at": 1798357779.6734834
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "dc286a2f99d6f93638595e31a83b6ca62cc719e4761e8ce408b2f99264439db9",
+      "detail": "已读取 D1 · AWS · 幂等 API",
+      "kind": "tool",
+      "ms": 0.31,
+      "phase": "act",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "seq": 7,
+      "at": 1798357779.6787143
+    },
+    {
+      "args": {
+        "id": "D3"
+      },
+      "attempt": 1,
+      "binding": "de730887c0393141206611e826a654a787d4f9b0ebd1cf3fdb3783e27b3c2bac",
+      "context": {
+        "before_bytes": 2325,
+        "bytes": 2325,
+        "omitted": 0,
+        "spans": {
+          "D1": [
+            0,
+            60
+          ]
+        },
+        "stages": [],
+        "tools": [
+          "read",
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 8441.99,
+      "phase": "decide",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 628,
+        "output": 20
+      },
+      "seq": 8,
+      "at": 1798357788.125396
+    },
+    {
+      "args": {
+        "id": "D3"
+      },
+      "attempt": 1,
+      "binding": "de730887c0393141206611e826a654a787d4f9b0ebd1cf3fdb3783e27b3c2bac",
+      "detail": "已读取 D3 · LangGraph · 持久化执行",
+      "kind": "tool",
+      "ms": 0.45,
+      "phase": "act",
+      "status": "running",
+      "step": 4,
+      "tool": "read",
+      "seq": 9,
+      "at": 1798357788.1399608
+    },
+    {
+      "args": {
+        "claims": [
+          {
+            "refs": [
+              "D3"
+            ],
+            "text": "长任务中断后恢复时，执行器可以从已保存的检查点重放步骤，以避免重复提交请求。"
+          },
+          {
+            "refs": [
+              "D1"
+            ],
+            "text": "服务端在重试外部请求时，可通过唯一请求标识识别重复请求，并核对重试参数是否与第一次一致，以避免重复产生副作用。"
+          }
+        ]
+      },
+      "attempt": 1,
+      "binding": "60de657ce30bf2481ccfe6eb681208b28e39a1cc5e04bee1514ce170f9a6a1a0",
+      "context": {
+        "before_bytes": 4073,
+        "bytes": 3999,
+        "omitted": 1,
+        "spans": {
+          "D1": [
+            0,
+            60
+          ],
+          "D3": [
+            0,
+            56
+          ]
+        },
+        "stages": [
+          "window"
+        ],
+        "tools": [
+          "finish",
+          "abstain",
+          "read",
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 18125.17,
+      "phase": "decide",
+      "status": "running",
+      "step": 4,
+      "tool": "finish",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 1089,
+        "output": 101
+      },
+      "seq": 10,
+      "at": 1798357806.270905
+    },
+    {
+      "args": {
+        "claims": [
+          {
+            "refs": [
+              "D3"
+            ],
+            "text": "长任务中断后恢复时，执行器可以从已保存的检查点重放步骤，以避免重复提交请求。"
+          },
+          {
+            "refs": [
+              "D1"
+            ],
+            "text": "服务端在重试外部请求时，可通过唯一请求标识识别重复请求，并核对重试参数是否与第一次一致，以避免重复产生副作用。"
+          }
+        ]
+      },
+      "attempt": 1,
+      "binding": "60de657ce30bf2481ccfe6eb681208b28e39a1cc5e04bee1514ce170f9a6a1a0",
+      "detail": "已生成 2 条带引用的结果",
+      "kind": "tool",
+      "ms": 0.58,
+      "phase": "act",
+      "status": "done",
+      "step": 5,
+      "tool": "finish",
+      "seq": 11,
+      "at": 1798357806.2773528
+    }
+  ],
+  "checksum": "f2c7bd809227326bfc863db20c08435d387d1a26f2b40cddcc0cc80c67dc9a38"
+}

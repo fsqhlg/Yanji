@@ -1,0 +1,377 @@
+{
+  "format": "yanji.research/2",
+  "id": 1,
+  "version": 11,
+  "topic": "松塔项目每次保存几份备份？",
+  "model": "local/qwen3-1.7b",
+  "source": "notes",
+  "plan": [
+    "松塔项目每次保存几份备份？"
+  ],
+  "skill": "compare",
+  "guide": {
+    "description": "对比至少两个不同来源，检查共识和适用边界。",
+    "instruction": "至少对照两个不同出处，逐条说明两者的范围和差异。没有明确矛盾时不要臆造争议。区分一手材料与转述。",
+    "min_sources": 2,
+    "name": "交叉核对",
+    "target": 4
+  },
+  "hybrid": true,
+  "usage": {
+    "calls": 5,
+    "estimated": 0,
+    "input": 2564,
+    "output": 167
+  },
+  "queries": [
+    {
+      "ids": [
+        "D1",
+        "D2"
+      ],
+      "query": "松塔项目 每次 保存 几 份 备份",
+      "tool": "search"
+    }
+  ],
+  "claims": [],
+  "evidence": [
+    {
+      "digest": "d7e09bd28f3028ec3543a8005679f1465cd7bb6e290029610f5ae2b774ae7d8d",
+      "end": 24,
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "start": 0,
+      "text": "松塔项目每次保存 2 份备份，周五进行恢复演练。",
+      "title": "松塔维护手册",
+      "url": "urn:yanji:4407b614a9d0a02290c325c1a1febc64844c5497f44d731efe5cbcd1801800b0"
+    },
+    {
+      "digest": "05a7a62c833a08d61255425921d62879dc17b49d8ad0e2eb37d220d9128155b7",
+      "end": 22,
+      "id": "D2",
+      "offset": 0,
+      "origin": "notes",
+      "start": 0,
+      "text": "松塔项目每次保存 4 份备份，每月演练一次。",
+      "title": "松塔操作章程",
+      "url": "urn:yanji:5000f947b4a3c2461f2ae0986dee6229874a791e47cc1ccee704b349eebf8bdf"
+    }
+  ],
+  "report": "两个出处的同一表述给出了不同数值，请核对生效版本。 暂不自动给出结论，请核对下方原文。",
+  "end_reason": "来源存在冲突",
+  "status": "done",
+  "created": 1798341110.197267,
+  "candidates": [
+    {
+      "digest": "d7e09bd28f3028ec3543a8005679f1465cd7bb6e290029610f5ae2b774ae7d8d",
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "text": "松塔项目每次保存 2 份备份，周五进行恢复演练。",
+      "title": "松塔维护手册",
+      "url": "urn:yanji:4407b614a9d0a02290c325c1a1febc64844c5497f44d731efe5cbcd1801800b0"
+    },
+    {
+      "digest": "05a7a62c833a08d61255425921d62879dc17b49d8ad0e2eb37d220d9128155b7",
+      "id": "D2",
+      "offset": 0,
+      "origin": "notes",
+      "text": "松塔项目每次保存 4 份备份，每月演练一次。",
+      "title": "松塔操作章程",
+      "url": "urn:yanji:5000f947b4a3c2461f2ae0986dee6229874a791e47cc1ccee704b349eebf8bdf"
+    }
+  ],
+  "verification": {
+    "claims": 0,
+    "linked": 0,
+    "spans": {
+      "D1": true,
+      "D2": true
+    },
+    "intact": false
+  },
+  "reviews": {},
+  "events": [
+    {
+      "detail": "已保存研究目标与资料快照",
+      "kind": "create",
+      "seq": 1,
+      "at": 1798341110.197267
+    },
+    {
+      "args": {
+        "questions": [
+          "松塔项目每次保存几份备份？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "8bbf6f8acca0370d5838c6bdc3fa7985c286336f7313584ba0a0a649c3c2c7be",
+      "context": {
+        "before_bytes": 846,
+        "bytes": 846,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "plan"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 13142.79,
+      "phase": "decide",
+      "status": "running",
+      "step": 0,
+      "tool": "plan",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 284,
+        "output": 28
+      },
+      "seq": 2,
+      "at": 1798341123.351071
+    },
+    {
+      "args": {
+        "questions": [
+          "松塔项目每次保存几份备份？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "8bbf6f8acca0370d5838c6bdc3fa7985c286336f7313584ba0a0a649c3c2c7be",
+      "detail": "拆分为 1 个研究问题",
+      "kind": "tool",
+      "ms": 0.26,
+      "phase": "act",
+      "status": "running",
+      "step": 1,
+      "tool": "plan",
+      "seq": 3,
+      "at": 1798341123.3549373
+    },
+    {
+      "args": {
+        "query": "松塔项目 每次 保存 几 份 备份"
+      },
+      "attempt": 1,
+      "binding": "8033a66c93910d954e8a1309fdfcf88f46dc44c7c942278c1794f1d605e08802",
+      "context": {
+        "before_bytes": 1356,
+        "bytes": 1356,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 22207.55,
+      "phase": "decide",
+      "status": "running",
+      "step": 1,
+      "tool": "search",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 390,
+        "output": 34
+      },
+      "seq": 4,
+      "at": 1798341145.5667553
+    },
+    {
+      "args": {
+        "query": "松塔项目 每次 保存 几 份 备份"
+      },
+      "attempt": 1,
+      "binding": "8033a66c93910d954e8a1309fdfcf88f46dc44c7c942278c1794f1d605e08802",
+      "detail": "检索「松塔项目 每次 保存 几 份 备份」新增 2 条候选",
+      "kind": "tool",
+      "ms": 22.05,
+      "phase": "act",
+      "status": "running",
+      "step": 2,
+      "tool": "search",
+      "seq": 5,
+      "at": 1798341145.5943608
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "2f861175534a31f903d9e9757ed874ad72f8a307a62926f8223bca4aab52f57c",
+      "context": {
+        "before_bytes": 1113,
+        "bytes": 1113,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "read"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 13638.67,
+      "phase": "decide",
+      "status": "running",
+      "step": 2,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 352,
+        "output": 20
+      },
+      "seq": 6,
+      "at": 1798341159.2482228
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "2f861175534a31f903d9e9757ed874ad72f8a307a62926f8223bca4aab52f57c",
+      "detail": "已读取 D1 · 松塔维护手册",
+      "kind": "tool",
+      "ms": 0.48,
+      "phase": "act",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "seq": 7,
+      "at": 1798341159.260795
+    },
+    {
+      "args": {
+        "id": "D2"
+      },
+      "attempt": 1,
+      "binding": "e445f23b9ecc5d4ccf66b56db655008f9752347e3f494244d2a0c0c7cc0d0c4a",
+      "context": {
+        "before_bytes": 2115,
+        "bytes": 2115,
+        "omitted": 0,
+        "spans": {
+          "D1": [
+            0,
+            24
+          ]
+        },
+        "stages": [],
+        "tools": [
+          "read",
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 15635.36,
+      "phase": "decide",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 599,
+        "output": 20
+      },
+      "seq": 8,
+      "at": 1798341174.9024594
+    },
+    {
+      "args": {
+        "id": "D2"
+      },
+      "attempt": 1,
+      "binding": "e445f23b9ecc5d4ccf66b56db655008f9752347e3f494244d2a0c0c7cc0d0c4a",
+      "detail": "已读取 D2 · 松塔操作章程",
+      "kind": "tool",
+      "ms": 0.43,
+      "phase": "act",
+      "status": "running",
+      "step": 4,
+      "tool": "read",
+      "seq": 9,
+      "at": 1798341174.9111514
+    },
+    {
+      "args": {
+        "reason": "conflict"
+      },
+      "attempt": 1,
+      "binding": "e3c53d9ed4fee7c0bba1f0cebbf015ab87b3f757cddf6f6ed0113cc6e78d8ee9",
+      "context": {
+        "before_bytes": 3352,
+        "bytes": 3278,
+        "omitted": 1,
+        "spans": {
+          "D1": [
+            0,
+            24
+          ],
+          "D2": [
+            0,
+            22
+          ]
+        },
+        "stages": [
+          "window"
+        ],
+        "tools": [
+          "finish",
+          "abstain",
+          "search"
+        ]
+      },
+      "detail": "两个出处的同一表述给出了不同数值，请核对生效版本。",
+      "guard": {
+        "check": "conflicting_values",
+        "detail": "两个出处的同一表述给出了不同数值，请核对生效版本。",
+        "proposed": "finish",
+        "reason": "conflict",
+        "refs": [
+          "D1",
+          "D2"
+        ]
+      },
+      "kind": "decision",
+      "ms": 31577.04,
+      "phase": "decide",
+      "status": "running",
+      "step": 4,
+      "tool": "abstain",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 939,
+        "output": 65
+      },
+      "seq": 10,
+      "at": 1798341206.49459
+    },
+    {
+      "args": {
+        "reason": "conflict"
+      },
+      "attempt": 1,
+      "binding": "e3c53d9ed4fee7c0bba1f0cebbf015ab87b3f757cddf6f6ed0113cc6e78d8ee9",
+      "detail": "来源存在冲突",
+      "kind": "tool",
+      "ms": 0.38,
+      "phase": "act",
+      "status": "done",
+      "step": 5,
+      "tool": "abstain",
+      "seq": 11,
+      "at": 1798341206.5003605
+    }
+  ],
+  "checksum": "0f56461b9622ffb50cbc6767c2090d15cdf5df92e8968f104c1495b5481234f0"
+}

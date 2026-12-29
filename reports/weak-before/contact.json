@@ -1,0 +1,305 @@
+{
+  "format": "yanji.research/2",
+  "id": 1,
+  "version": 9,
+  "topic": "青槐园的值班电话是什么？",
+  "model": "local/qwen3-1.7b",
+  "source": "notes",
+  "plan": [
+    "青槐园的值班电话是什么？"
+  ],
+  "skill": "brief",
+  "guide": {
+    "description": "围绕一个问题提炼可核对的结论。",
+    "instruction": "优先选择直接回答问题的资料，保留关键限定条件。若证据不足，指出缺口。不要推测。",
+    "min_sources": 1,
+    "name": "证据简报",
+    "target": 3
+  },
+  "hybrid": true,
+  "usage": {
+    "calls": 4,
+    "estimated": 0,
+    "input": 1705,
+    "output": 124
+  },
+  "queries": [
+    {
+      "ids": [
+        "D1"
+      ],
+      "query": "青槐园的值班电话",
+      "tool": "search"
+    }
+  ],
+  "claims": [
+    {
+      "refs": [
+        "D1"
+      ],
+      "text": "青槐园值班室位于东门，开放时间为早上 9 点至下午 6 点。"
+    }
+  ],
+  "evidence": [
+    {
+      "digest": "14332efc7bf4be666d1d30af9409beec1c97d351eac6fd3c1a6e8c1c74d7da36",
+      "end": 30,
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "start": 0,
+      "text": "青槐园值班室位于东门，开放时间为早上 9 点至下午 6 点。",
+      "title": "青槐园值班须知",
+      "url": "urn:yanji:cfec9058a366df73365faac27457e4a4a419686627569748ffd5a426faff266c"
+    }
+  ],
+  "report": "青槐园值班室位于东门，开放时间为早上 9 点至下午 6 点。 [D1]",
+  "end_reason": "模型归纳",
+  "status": "done",
+  "created": 1798340278.5759306,
+  "candidates": [
+    {
+      "digest": "14332efc7bf4be666d1d30af9409beec1c97d351eac6fd3c1a6e8c1c74d7da36",
+      "id": "D1",
+      "offset": 0,
+      "origin": "notes",
+      "text": "青槐园值班室位于东门，开放时间为早上 9 点至下午 6 点。",
+      "title": "青槐园值班须知",
+      "url": "urn:yanji:cfec9058a366df73365faac27457e4a4a419686627569748ffd5a426faff266c"
+    }
+  ],
+  "verification": {
+    "claims": 1,
+    "linked": 1,
+    "spans": {
+      "D1": true
+    },
+    "intact": true
+  },
+  "reviews": {},
+  "events": [
+    {
+      "detail": "已保存研究目标与资料快照",
+      "kind": "create",
+      "seq": 1,
+      "at": 1798340278.5759306
+    },
+    {
+      "args": {
+        "questions": [
+          "青槐园的值班电话是什么？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "e059c7ce6832d7bfc930b6146ece5f053efa3b5b88ae03acb19ac0d5d321a582",
+      "context": {
+        "before_bytes": 843,
+        "bytes": 843,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "plan"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 6883.18,
+      "phase": "decide",
+      "status": "running",
+      "step": 0,
+      "tool": "plan",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 283,
+        "output": 27
+      },
+      "seq": 2,
+      "at": 1798340285.4641256
+    },
+    {
+      "args": {
+        "questions": [
+          "青槐园的值班电话是什么？"
+        ]
+      },
+      "attempt": 1,
+      "binding": "e059c7ce6832d7bfc930b6146ece5f053efa3b5b88ae03acb19ac0d5d321a582",
+      "detail": "拆分为 1 个研究问题",
+      "kind": "tool",
+      "ms": 0.59,
+      "phase": "act",
+      "status": "running",
+      "step": 1,
+      "tool": "plan",
+      "seq": 3,
+      "at": 1798340285.4751005
+    },
+    {
+      "args": {
+        "query": "青槐园的值班电话"
+      },
+      "attempt": 1,
+      "binding": "736e33fb78112b8f65437b08021e560c06b0922ad94aef1d5ab87a283a6412b5",
+      "context": {
+        "before_bytes": 1323,
+        "bytes": 1323,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 13526.81,
+      "phase": "decide",
+      "status": "running",
+      "step": 1,
+      "tool": "search",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 380,
+        "output": 24
+      },
+      "seq": 4,
+      "at": 1798340299.006673
+    },
+    {
+      "args": {
+        "query": "青槐园的值班电话"
+      },
+      "attempt": 1,
+      "binding": "736e33fb78112b8f65437b08021e560c06b0922ad94aef1d5ab87a283a6412b5",
+      "detail": "检索「青槐园的值班电话」新增 1 条候选",
+      "kind": "tool",
+      "ms": 306.74,
+      "phase": "act",
+      "status": "running",
+      "step": 2,
+      "tool": "search",
+      "seq": 5,
+      "at": 1798340299.3208559
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "2f861175534a31f903d9e9757ed874ad72f8a307a62926f8223bca4aab52f57c",
+      "context": {
+        "before_bytes": 1022,
+        "bytes": 1022,
+        "omitted": 0,
+        "spans": {},
+        "stages": [],
+        "tools": [
+          "read"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 7463.49,
+      "phase": "decide",
+      "status": "running",
+      "step": 2,
+      "tool": "read",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 316,
+        "output": 20
+      },
+      "seq": 6,
+      "at": 1798340306.790513
+    },
+    {
+      "args": {
+        "id": "D1"
+      },
+      "attempt": 1,
+      "binding": "2f861175534a31f903d9e9757ed874ad72f8a307a62926f8223bca4aab52f57c",
+      "detail": "已读取 D1 · 青槐园值班须知",
+      "kind": "tool",
+      "ms": 0.56,
+      "phase": "act",
+      "status": "running",
+      "step": 3,
+      "tool": "read",
+      "seq": 7,
+      "at": 1798340306.7962768
+    },
+    {
+      "args": {
+        "claims": [
+          {
+            "refs": [
+              "D1"
+            ],
+            "text": "青槐园值班室位于东门，开放时间为早上 9 点至下午 6 点。"
+          }
+        ]
+      },
+      "attempt": 1,
+      "binding": "7ef29f1656629ec982a447864996e925cc9877816ddf8d4ef7434b91a04d94bf",
+      "context": {
+        "before_bytes": 2468,
+        "bytes": 2468,
+        "omitted": 0,
+        "spans": {
+          "D1": [
+            0,
+            30
+          ]
+        },
+        "stages": [],
+        "tools": [
+          "finish",
+          "search"
+        ]
+      },
+      "detail": "模型选择工具",
+      "kind": "decision",
+      "ms": 22589.76,
+      "phase": "decide",
+      "status": "running",
+      "step": 3,
+      "tool": "finish",
+      "usage": {
+        "calls": 1,
+        "estimated": 0,
+        "input": 726,
+        "output": 53
+      },
+      "seq": 8,
+      "at": 1798340329.3910873
+    },
+    {
+      "args": {
+        "claims": [
+          {
+            "refs": [
+              "D1"
+            ],
+            "text": "青槐园值班室位于东门，开放时间为早上 9 点至下午 6 点。"
+          }
+        ]
+      },
+      "attempt": 1,
+      "binding": "7ef29f1656629ec982a447864996e925cc9877816ddf8d4ef7434b91a04d94bf",
+      "detail": "已生成 1 条带引用的结果",
+      "kind": "tool",
+      "ms": 0.59,
+      "phase": "act",
+      "status": "done",
+      "step": 4,
+      "tool": "finish",
+      "seq": 9,
+      "at": 1798340329.3964124
+    }
+  ],
+  "checksum": "dc5908e3e9c2a7e933e9198c12db685311b897dc5b47fe8c156525961d607cc9"
+}

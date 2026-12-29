@@ -1,0 +1,19 @@
+__pycache__/
+*.db*
+*.sqlite*
+.pair-snapshot.lock
+.env*
+.venv/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+artifacts/
+*.gguf
+node_modules/
+.DS_Store
+
+# Extra local experiments and generated reports
+/reports/**
+*.jsonl.gz
+*.pdf
