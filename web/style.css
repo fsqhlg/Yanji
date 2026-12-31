@@ -1417,3 +1417,34 @@ dialog:has(.comparison) {
   color: #85430f;
   background: #fcf4e8;
 }
+
+.sourcePanel {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f5f9f6;
+  overflow-wrap: anywhere;
+}
+.sourcePanel p {
+  margin: 3px 0 10px;
+  color: var(--green);
+}
+.sourceLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.sourceLine strong {
+  flex: 1 1 9em;
+}
+.sourceLine .flex {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sourceLine .cite {
+  margin: 0;
+}

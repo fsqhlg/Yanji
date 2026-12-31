@@ -265,6 +265,21 @@ def _restriction(question, label, claim, measures, doc, candidate, span):
     return None
 
 
+def recalled_note(doc):
+    # User uploads retain their content-addressed URI across bookmark hops.
+    return doc.get("origin") == "memory" and doc["url"].startswith("urn:yanji:")
+
+
+def check_claims(source, topic, evidence, claims, *, visible=None, candidates=()):
+    """Use the evidence actually cited, even when a task targets another library."""
+    if source != "notes":
+        notes = {e["id"] for e in evidence if recalled_note(e)}
+        claims = [c for c in claims if notes.intersection(c["refs"])]
+        if not claims:
+            return None
+    return concern(topic, evidence, claims, visible=visible, candidates=candidates)
+
+
 def concern(topic, evidence, claims, *, visible=None, candidates=()):
     """Find a narrow set of checkable mismatches. Paraphrases may need human review."""
     question = normalized(topic).rstrip("?.。 ")

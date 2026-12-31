@@ -1,0 +1,202 @@
+{
+  "repo": "fsqhlg/CityLife",
+  "sha": "f337261777aa6b3d1961e66b88eaf120d6f4dbd0",
+  "cases": [
+    {
+      "id": "acceptance",
+      "question": "前端拿到秒杀订单号时能否断定已落库？订单还在排队时，查询结果在哪儿决定？",
+      "targets": [
+        {
+          "file": "VoucherOrderServiceImpl.java",
+          "symbol": "seckillVoucher"
+        },
+        {
+          "file": "VoucherOrderServiceImpl.java",
+          "symbol": "queryOrderResult"
+        }
+      ]
+    },
+    {
+      "id": "stream-type",
+      "question": "如果 Redis Stream 的键被其他类型占用，哪里会在预扣库存之前返回失败？",
+      "targets": [
+        {
+          "file": "seckill.lua",
+          "symbol": null
+        }
+      ]
+    },
+    {
+      "id": "ack-exceptions",
+      "question": "没有拿到 RocketMQ 成功回执时，转发器在哪些分支仍然会确认消息？",
+      "targets": [
+        {
+          "file": "SeckillOutboxRelay.java",
+          "symbol": "processRecord"
+        }
+      ]
+    },
+    {
+      "id": "reclaim",
+      "question": "转发实例离线后，谁筛选空闲足够久的待确认消息，又如何把它认领给新消费者？",
+      "targets": [
+        {
+          "file": "SeckillOutboxRelay.java",
+          "symbol": "processPending"
+        },
+        {
+          "file": "SeckillOutboxRelay.java",
+          "symbol": "claim"
+        }
+      ]
+    },
+    {
+      "id": "dead-letter",
+      "question": "投递失败达到上限后，哪一段决定转死信，哪一段把失败原因写入死信队列？",
+      "targets": [
+        {
+          "file": "SeckillOutboxRelay.java",
+          "symbol": "processRecord"
+        },
+        {
+          "file": "SeckillOutboxRelay.java",
+          "symbol": "moveToDlq"
+        }
+      ]
+    },
+    {
+      "id": "consumer-error",
+      "question": "消费端处理消息抛出异常后，哪里决定让 RocketMQ 再试一次？",
+      "targets": [
+        {
+          "file": "SeckillRocketMQConsumer.java",
+          "symbol": "onMessage"
+        }
+      ]
+    },
+    {
+      "id": "uniqueness",
+      "question": "数据库怎样防止同一用户重复购买同一张券？请找出唯一索引和事务内的库存条件扣减。",
+      "targets": [
+        {
+          "file": "V2__seckill_consistency.sql",
+          "symbol": null
+        },
+        {
+          "file": "VoucherOrderServiceImpl.java",
+          "symbol": "createVoucherOrder"
+        }
+      ]
+    },
+    {
+      "id": "reconciliation",
+      "question": "定时对账如何筛选未完成流水？发现订单已落库和没有落库时各走哪条分支？",
+      "targets": [
+        {
+          "file": "SeckillReconcileTask.java",
+          "symbol": "reconcile"
+        },
+        {
+          "file": "SeckillReconcileTask.java",
+          "symbol": "handleEntry"
+        }
+      ]
+    },
+    {
+      "id": "compensation",
+      "question": "对账重投异常达到阈值后，哪里触发补偿，又在哪儿回补 Redis 库存并更新回滚状态？",
+      "targets": [
+        {
+          "file": "SeckillReconcileTask.java",
+          "symbol": "handleEntry"
+        },
+        {
+          "file": "VoucherOrderServiceImpl.java",
+          "symbol": "rollbackSeckillOrder"
+        }
+      ]
+    },
+    {
+      "id": "timeout",
+      "question": "谁从有序集合里取出到期的待支付订单？具体关单时还会检查一次截止时间吗？",
+      "targets": [
+        {
+          "file": "OrderTimeoutTask.java",
+          "symbol": "closeTimeoutOrders"
+        },
+        {
+          "file": "VoucherOrderServiceImpl.java",
+          "symbol": "closeTimeoutOrder"
+        }
+      ]
+    },
+    {
+      "id": "payment-race",
+      "question": "支付和主动取消同时发生时，双方各用什么订单状态作为数据库更新条件？",
+      "targets": [
+        {
+          "file": "VoucherOrderServiceImpl.java",
+          "symbol": "payOrder"
+        },
+        {
+          "file": "VoucherOrderServiceImpl.java",
+          "symbol": "cancelOrder"
+        }
+      ]
+    },
+    {
+      "id": "stock-return",
+      "question": "取消后重复执行库存回补，哪里按订单号去重？哪段代码决定是否再加回数据库库存？",
+      "targets": [
+        {
+          "file": "return_stock.lua",
+          "symbol": null
+        },
+        {
+          "file": "VoucherOrderServiceImpl.java",
+          "symbol": "returnStock"
+        }
+      ]
+    },
+    {
+      "id": "bloom",
+      "question": "店铺布隆过滤器的键被清空后，会把所有店铺都判为不存在吗？",
+      "targets": [
+        {
+          "file": "RedisBloomFilter.java",
+          "symbol": "mightContain"
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "question": "关注动态滚动分页时，多条笔记恰好同一时间发布，下一页应该跳过几条同分记录？",
+      "targets": [
+        {
+          "file": "BlogServiceImpl.java",
+          "symbol": "queryBlogOfFollow"
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "question": "连续签到天数是怎么从本月的二进制位里算出来的？",
+      "targets": [
+        {
+          "file": "UserServiceImpl.java",
+          "symbol": "signCount"
+        }
+      ]
+    },
+    {
+      "id": "geo",
+      "question": "附近店铺按距离排序时，传了经纬度和没传经纬度会走同一种查询吗？",
+      "targets": [
+        {
+          "file": "ShopServiceImpl.java",
+          "symbol": "queryShopByType"
+        }
+      ]
+    }
+  ]
+}

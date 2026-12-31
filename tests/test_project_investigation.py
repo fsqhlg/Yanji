@@ -1,0 +1,345 @@
+"""Exercise the durable investigator via its HTTP boundary, without model services."""
+
+import json
+import os
+import tempfile
+import threading
+import time
+import unittest
+from contextlib import closing
+from pathlib import Path
+from unittest.mock import patch
+
+import httpx
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from tests.test_project_deepseek import KEY, MODEL, completion
+from tests.test_projects import SHA, archive
+from yanji.projects import deepseek, engine, indexing, investigation, routes
+from yanji.projects import investigation_routes as api
+
+JAVA = """class Relay {
+    void relay(boolean done, boolean ready) {
+        if (done) {
+            ack();
+            return;
+        }
+        if (ready) {
+            ack();
+        }
+    }
+    void ack() { mark(); }
+}
+"""
+
+
+def choice(tool="find_references", arg="ack"):
+    return dict(tool=tool, arg=arg, purpose="检查确认条件")
+
+
+def report(key):
+    return dict(
+        answer="存在多处调用。",
+        findings=[dict(text="这里会调用", citations=[key])],
+        limitations="仅静态分析",
+    )
+
+
+class InvestigationAPI(unittest.TestCase):
+    def setUp(self):
+        temp = self.enterContext(tempfile.TemporaryDirectory())
+        self.db = Path(temp) / "projects.sqlite"
+        self.enterContext(
+            patch.dict(
+                os.environ,
+                YANJI_PROJECT_DB=str(self.db),
+                YANJI_CODE_MODEL="offline",
+                DEEPSEEK_API_KEY="",
+            )
+        )
+        app = FastAPI()
+        routes.mount_projects(app, Path("web"))
+        self.client = self.enterContext(TestClient(app))
+        self.store = app.state.projects
+        self.addCleanup(self.store.pool.shutdown)
+        data = indexing.analyze("demo/app", SHA, archive({"Relay.java": JAVA}))
+        data["focus"] = "private-focus"
+        self.ref = next(
+            (c["id"] for c in data["chunks"] if c["name"] == "relay"), data["chunks"][0]["id"]
+        )
+        self.pid = self.store.store(data)
+        self.store.store({"claim": "private-history"}, self.pid, "audit")
+        self.url = f"/api/projects/{self.pid}/investigations"
+        self.post = self.enterContext(
+            patch.object(
+                httpx.Client, "send", autospec=True, side_effect=self._transport(httpx.Client.send)
+            )
+        )
+        self.cloud = []
+        self.responses = []
+
+    def _transport(self, original):
+        def send(client, req, *args, **kwargs):
+            if req.url.host == "testserver":
+                return original(client, req, *args, **kwargs)
+            # Unexpected endpoints must never contact a real server.
+            self.assertEqual(str(req.url), deepseek.ENDPOINT)
+            self.cloud.append(json.loads(req.content))
+            self.assertEqual(req.headers["authorization"], "Bearer " + KEY)
+            return completion(json.dumps(self.responses.pop(0)))
+
+        return send
+
+    def start(self, **kw):
+        content = dict(question="只有 ready 才会 ack 吗？", ref=self.ref, max_calls=2)
+        r = self.client.post(self.url, json=content | kw)
+        self.assertEqual(r.status_code, 201, r.text)
+        self.detail = self.url + "/" + r.json()["id"]
+        return r.json()
+
+    def get(self):
+        r = self.client.get(self.detail)
+        self.assertEqual(r.status_code, 200, r.text)
+        return r.json()
+
+    def wait(self, status="done"):
+        until = time.monotonic() + 5
+        while time.monotonic() < until:
+            result = self.get()
+            if result["status"] not in api.ACTIVE:
+                self.assertEqual(result["status"], status, result["message"])
+                return result
+            time.sleep(0.01)
+        self.fail("worker did not settle")
+
+    def control(self, state, action, expected=200):
+        r = self.client.post(
+            self.detail + "/control", json=dict(action=action, revision=state["revision"])
+        )
+        self.assertEqual(r.status_code, expected, r.text)
+        return r.json()
+
+    def test_branch_rows_and_fixed_citations(self):
+        if not indexing.parser_for("Java"):
+            self.skipTest("Java parser optional")
+        answer = dict(
+            answer="有其他路径",
+            limitations="不证明执行成功",
+        )
+        with patch.object(
+            engine.Reader,
+            "generate",
+            side_effect=[choice("analyze_branches:" + self.ref, ""), answer],
+        ) as m:
+            self.start()
+            record = self.wait()
+        self.assertEqual(m.call_count, 2)
+        self.assertEqual(record["report"]["source"], "branches")
+        self.assertEqual([r["sites"] for r in record["check"]["rows"]], [[4], [8], []])
+        self.assertEqual(
+            [[a["line"] for a in f["anchors"]] for f in record["report"]["findings"]],
+            [[3, 4], [7, 8], [7]],
+        )
+        self.assertEqual(record["steps"][1]["tool"], "analyze_branches")
+        self.assertEqual(self.cloud, [])
+
+    def test_search_also_reads_mutation_and_stream_command_without_a_pin(self):
+        raw = archive(
+            {
+                "job.lua": "local n = redis.call('get', KEYS[1])\n"
+                "redis.call('incrby', KEYS[1], -1)\nredis.call('xadd', KEYS[3], '*', 'id', id)\n"
+            }
+        )
+        data = indexing.analyze("demo/stream", SHA, raw)
+        steps = investigation.initial_steps(data, "XADD", "")
+        self.assertEqual([s["tool"] for s in steps], ["search_code", "read_function"])
+        self.assertEqual(steps[1]["arg"], steps[0]["refs"][0])
+        self.assertTrue({2, 3} <= {a["line"] for a in steps[1]["anchors"]})
+
+    def test_action_before_ack_is_in_lexical_order(self):
+        check = dict(
+            ref="S1",
+            name="ack",
+            rows=[
+                dict(
+                    conditions=[dict(text="attempts >= limit", line=1, value=True)],
+                    calls=[dict(line=2, name="save"), dict(line=3, name="ack")],
+                    sites=[3],
+                )
+            ],
+        )
+        anchors = [
+            dict(ref="S1", line=i, quote=text)
+            for i, text in enumerate(["if (attempts >= limit) {", "save();", "ack();"], 1)
+        ]
+        req = investigation._path_report("问题", [dict(anchors=anchors)], check)
+        run = {}
+        investigation.apply_result(
+            run, None, req, dict(answer="记录后确认", limitations="静态分析")
+        )
+        findings = run["report"]["findings"]
+        self.assertEqual(
+            [a["quote"] for a in findings[0]["anchors"]], [a["quote"] for a in anchors]
+        )
+
+    def test_unseen_citation_is_blocked_and_attempts_bounded(self):
+        with patch.object(engine.Reader, "generate", side_effect=[choice(), report("S9999:1")]):
+            self.start()
+            r = self.wait("failed")
+        self.assertIsNone(r["report"])
+        self.assertFalse(r["can_resume"])
+        self.assertEqual(r["calls"], 2)
+        self.control(r, "resume", 409)
+
+    def test_repeated_action_skips_tool_and_concludes_early(self):
+        with patch.object(
+            engine.Reader, "generate", side_effect=[choice(), choice(), report(f"{self.ref}:4")]
+        ):
+            self.start(max_calls=7)
+            r = self.wait()
+        self.assertEqual(r["calls"], 3)
+        self.assertTrue(r["steps"][-1]["skipped"])
+
+    def test_ignores_unseen_ids_and_rejects_unknown_tools(self):
+        for action in ("read_function:S9999", "write_file", "trace_calls:xadd"):
+            with (
+                self.subTest(action=action),
+                patch.object(engine.Reader, "generate", return_value=choice(action, "command")),
+            ):
+                self.start(max_calls=4)
+                r = self.wait("failed")
+            self.assertEqual(len(r["steps"]), 1)
+            self.assertTrue(r["can_resume"])
+            self.assertIsNone(r["report"])
+
+    def test_action_menu_restricts_ids_and_language(self):
+        raw = archive({"job.lua": "redis.call('xadd', key, '*', 'id', id)\n"})
+        data = indexing.analyze("demo/stream", SHA, raw)
+        steps = investigation.initial_steps(data, "XADD", "")
+        req = investigation.plan(
+            dict(question="XADD", max_calls=4, calls=0, steps=steps, conclude=False)
+        )
+        choices = req.schema["properties"]["tool"]["enum"]
+        ref = steps[1]["arg"]
+        self.assertIn("trace_calls:" + ref, choices)
+        self.assertNotIn("read_function:" + ref, choices)
+        self.assertFalse(any(t.startswith("analyze_branches") for t in choices))
+
+    def test_pause_checkpoints_before_resuming(self):
+        started, release = threading.Event(), threading.Event()
+
+        def respond(*args):
+            started.set()
+            release.wait(4)
+            return choice()
+
+        with patch.object(engine.Reader, "generate", side_effect=respond):
+            self.start()
+            try:
+                self.assertTrue(started.wait(3))
+                self.assertEqual(self.client.delete(self.detail).status_code, 409)
+                self.assertEqual(self.control(self.get(), "pause")["status"], "pausing")
+            finally:
+                release.set()
+            r = self.wait("paused")
+        self.assertEqual((r["calls"], len(r["steps"])), (1, 2))
+        with patch.object(engine.Reader, "generate", return_value=report(f"{self.ref}:4")) as m:
+            self.control(r, "resume")
+            self.assertEqual(self.wait()["calls"], 2)
+            self.assertEqual(m.call_count, 1)
+        self.assertEqual(self.client.delete(self.detail).status_code, 200)
+        self.assertEqual(self.client.get(self.detail).status_code, 404)
+
+    def test_cloud_two_approvals_exact_bodies_no_secrets(self):
+        self.responses = [choice(), report(f"{self.ref}:4")]
+        first = self.start(model=MODEL)
+        self.assertFalse(first["cloud_ready"])
+        self.assertEqual(first["status"], "preview")
+        self.control(first, "confirm", 409)
+        self.assertFalse(self.cloud)
+        os.environ["DEEPSEEK_API_KEY"] = KEY
+        self.control(first, "confirm")
+        second = self.wait("preview")
+        self.control(first, "confirm", 409)
+        self.assertEqual(self.cloud, [first["preview"]])
+        self.assertEqual(second["calls"], 1)
+        self.control(second, "confirm")
+        final = self.wait()
+        self.assertEqual(self.cloud, [first["preview"], second["preview"]])
+        self.assertEqual(final["tokens"], 54)
+        self.assertEqual(final["prompt_bytes"], sum(deepseek.prompt_size(p) for p in self.cloud))
+        self.assertNotIn("private-", json.dumps(self.cloud))
+        self.assertNotIn(KEY.encode(), self.db.read_bytes())
+        self.assertIsNone(final["preview"])
+        self.assertEqual(self.client.delete(self.url.rsplit("/", 1)[0]).status_code, 200)
+        self.assertEqual(self.client.get(self.detail).status_code, 404)
+
+    def test_changed_payload_must_be_previewed_again(self):
+        os.environ["DEEPSEEK_API_KEY"] = KEY
+        first = self.start(model=MODEL)
+        with patch.object(deepseek, "SYSTEM", "changed"):
+            self.control(first, "confirm")
+            r = self.wait("failed")
+            self.assertEqual(r["calls"], 0)
+            updated = self.control(r, "resume")
+            self.assertNotEqual(first["preview"], updated["preview"])
+            self.assertEqual(updated["status"], "preview")
+        self.assertEqual(self.cloud, [])
+
+    def test_restart_before_and_after_reservation(self):
+        os.environ["DEEPSEEK_API_KEY"] = KEY
+        for reserved in (False, True):
+            with self.subTest(reserved=reserved), patch.object(self.store.pool, "submit"):
+                first = self.start(model=MODEL)
+                rid = first["id"]
+                approved = self.control(first, "confirm")
+                if reserved:
+                    with closing(self.store.db()) as db, db:
+                        api.Investigations(self.store)._reserve(db, api._load(db, self.pid, rid))
+                after = api.Investigations(self.store).get(self.pid, rid)
+                self.assertEqual(after["status"], "paused")
+                self.assertIsNone(after["preview"])
+                self.assertEqual(after["calls"], int(reserved))
+                self.assertEqual(after["prompt_bytes"] > 0, reserved)
+                self.assertEqual(after["reserved_output"] > 0, reserved)
+                self.control(approved, "confirm", 409)
+                self.assertEqual(self.control(after, "resume")["status"], "preview")
+        self.assertEqual(self.cloud, [])
+
+    def test_queue_failure_and_output_reservation(self):
+        with patch.object(self.store.pool, "submit", side_effect=RuntimeError("closed")):
+            r = self.start(max_calls=7)
+        self.assertEqual(r["status"], "failed")
+        self.assertTrue(r["can_resume"])
+        self.assertEqual(r["calls"], 0)
+        with closing(self.store.db()) as db:
+            raw = api._load(db, self.pid, r["id"])
+        raw["prompt_bytes"] = 65000
+        self.assertIsNotNone(api._prepare(raw)[0].evidence)
+        raw["reserved_output"] = investigation.MAX_OUTPUT_TOKENS - 1
+        self.assertFalse(api._resume(raw))
+
+    def test_no_evidence_is_terminal(self):
+        with patch.object(
+            engine.Reader, "generate", return_value=choice("find_references", "notInRepo")
+        ):
+            self.start(ref="", question="zzzzzzzzzzzz")
+            r = self.wait("failed")
+        self.assertFalse(r["can_resume"])
+        self.assertIsNone(r["report"])
+
+    def test_input_and_snapshot_boundaries(self):
+        for bad in (
+            {"model": "arbitrary-provider"},
+            {"max_calls": 8},
+            {"ref": "S9999"},
+            {"max_calls": True},
+            {"key": "ignore-me"},
+        ):
+            r = self.client.post(self.url, json={"question": "分析调用"} | bad)
+            self.assertEqual(r.status_code, 422)
+        self.start(model=MODEL)
+        self.assertEqual(self.client.get(self.detail.replace(self.pid, "wrong")).status_code, 404)
+        self.assertEqual(self.client.get(self.url).json()["runs"][0]["model"], MODEL)
+        self.assertEqual(self.cloud, [])

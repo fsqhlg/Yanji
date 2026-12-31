@@ -21,7 +21,14 @@ from .windows import NUMBER, visible_evidence, window
 
 def unread(s):
     seen = {e["id"] for e in s["evidence"]}
-    return [d for d in s["candidates"] if d["id"] not in seen]
+    options = [d for d in s["candidates"] if d["id"] not in seen]
+    # Enforce the final source slot in both tool schema and validation. A single
+    # source can still be read when no different document was retrieved.
+    sources = {e["url"] for e in s["evidence"]}
+    missing = s["guide"]["min_sources"] - len(sources)
+    if missing > 0 and MAX_READS - len(seen) <= missing:
+        return [d for d in options if d["url"] not in sources] or options
+    return options
 
 
 def scope_count(s):
@@ -232,6 +239,30 @@ def observe(s, tool, message, *, rejected=False):
         s["phase"] = "decide"
 
 
+def admit_candidates(s, docs, origin):
+    """Keep ranked hits and stable IDs. Only replace a redundant new tail before publication."""
+    found = add_candidates(s, docs, origin)
+    if not found or s["guide"]["min_sources"] < 2:
+        return found
+    items = s["candidates"]
+    sources = {d["url"] for d in items}
+    if len(sources) >= s["guide"]["min_sources"]:
+        return found
+    # A long upload may occupy every new slot. Let the existing admission
+    # rules validate the next distinct hit against ALL earlier documents.
+    tail = items[-1]
+    if not any(d["url"] == tail["url"] for d in items[:-1]):
+        return found
+    for doc in docs:
+        if doc["url"] in sources or doc["text"] == tail["text"]:
+            continue
+        trial = {"candidates": items[:-1]}
+        if add_candidates(trial, [doc], origin):
+            items[-1] = trial["candidates"][-1]
+            break
+    return found
+
+
 def apply(s, call, external=None):
     """Only local computation here. The runner supplies results after off-lock I/O."""
     name = call["name"]
@@ -253,7 +284,7 @@ def apply(s, call, external=None):
             docs = rank(pool, query)
             if s["hybrid"]:
                 docs = fuse(pool, query, docs)
-        found = add_candidates(s, docs, origin)
+        found = admit_candidates(s, docs, origin)
         if name == "recall":
             # Revisions at the same URL and offset may carry different permissions.
             bookmarks = {d["bookmark"]["ref"]: d["bookmark"] for d in docs}

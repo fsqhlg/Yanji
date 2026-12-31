@@ -1,0 +1,259 @@
+{
+  "repo": "fsqhlg/CityLife",
+  "sha": "f337261777aa6b3d1961e66b88eaf120d6f4dbd0",
+  "cases": [
+    {
+      "id": "ack-branches",
+      "title": "确认消息的例外路径",
+      "question": "只有收到 RocketMQ 成功回执才会执行 ack 吗？检查失败和提前返回分支。",
+      "ref": "S217",
+      "targets": [
+        {
+          "label": "非法消息的确认调用",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "processRecord",
+          "line": 176,
+          "quote": "ack(recordId);"
+        },
+        {
+          "label": "流水终态的确认调用",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "processRecord",
+          "line": 187,
+          "quote": "ack(recordId);"
+        },
+        {
+          "label": "发送成功的确认调用",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "processRecord",
+          "line": 193,
+          "quote": "ack(recordId);"
+        },
+        {
+          "label": "失败后的重试阈值判断",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "processRecord",
+          "line": 201,
+          "quote": "if (deliveryCount >= maxRetry) {"
+        },
+        {
+          "label": "达到上限后的死信处理",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "processRecord",
+          "line": 204,
+          "quote": "moveToDlq(recordId, map, \"RocketMQ 投递连续失败\");"
+        },
+        {
+          "label": "死信处理之后的确认调用",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "processRecord",
+          "line": 205,
+          "quote": "ack(recordId);"
+        }
+      ]
+    },
+    {
+      "id": "lua-stock",
+      "title": "Lua 预扣与入队",
+      "question": "预扣库存和写入 Redis Stream 分别发生在哪里？Lua 用了哪条命令把消息入队？",
+      "ref": "",
+      "targets": [
+        {
+          "label": "扣减库存",
+          "path": "src/main/resources/seckill.lua",
+          "symbol": "seckill",
+          "line": 30,
+          "quote": "redis.call('incrby', KEYS[1], -1)"
+        },
+        {
+          "label": "追加消息",
+          "path": "src/main/resources/seckill.lua",
+          "symbol": "seckill",
+          "line": 34,
+          "quote": "redis.call('xadd', KEYS[3], '*',"
+        }
+      ]
+    },
+    {
+      "id": "pending-claim",
+      "title": "待确认消息的认领",
+      "question": "Redis Stream 中的 pending 消息何时会被认领？请定位空闲时间判断、认领命令和重新处理入口。",
+      "ref": "",
+      "targets": [
+        {
+          "label": "空闲时间判断",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "processPending",
+          "line": 148,
+          "quote": "if (message.getElapsedTimeSinceLastDelivery().getSeconds() < pendingIdleSeconds) {"
+        },
+        {
+          "label": "认领命令",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "claim",
+          "line": 164,
+          "quote": "connection.streamCommands().xClaim("
+        },
+        {
+          "label": "认领后的重新处理入口",
+          "path": "src/main/java/com/hmdp/task/SeckillOutboxRelay.java",
+          "symbol": "processPending",
+          "line": 156,
+          "quote": "processRecord(record.getId(), map, (int) message.getTotalDeliveryCount(), consumerName);"
+        }
+      ]
+    },
+    {
+      "id": "pay-timeout",
+      "title": "支付与超时关单竞争",
+      "question": "支付与超时关单并发时，双方各自依靠什么数据库更新条件避免覆盖对方？请引用两处写入条件。",
+      "ref": "",
+      "targets": [
+        {
+          "label": "支付写入的原状态约束",
+          "path": "src/main/java/com/hmdp/service/impl/VoucherOrderServiceImpl.java",
+          "symbol": "payOrder",
+          "line": 256,
+          "quote": ".eq(\"status\", OrderStatus.UNPAID.getCode())"
+        },
+        {
+          "label": "超时关单写入的原状态约束",
+          "path": "src/main/java/com/hmdp/service/impl/VoucherOrderServiceImpl.java",
+          "symbol": "closeTimeoutOrder",
+          "line": 318,
+          "quote": ".eq(\"status\", OrderStatus.UNPAID.getCode())"
+        }
+      ]
+    },
+    {
+      "id": "token-lifecycle",
+      "title": "登录态续期与清理",
+      "question": "请求携带有效 token 后，哪个拦截器保存用户并续期？请求结束时又在哪里清理？",
+      "ref": "",
+      "targets": [
+        {
+          "label": "保存当前请求的用户",
+          "path": "src/main/java/com/hmdp/utils/RefreshTokenInterceptor.java",
+          "symbol": "preHandle",
+          "line": 53,
+          "quote": "UserHolder.saveUser(userDTO);"
+        },
+        {
+          "label": "刷新 token 有效期",
+          "path": "src/main/java/com/hmdp/utils/RefreshTokenInterceptor.java",
+          "symbol": "preHandle",
+          "line": 56,
+          "quote": "stringRedisTemplate.expire(tokenKey, LOGIN_USER_TTL, TimeUnit.MINUTES);"
+        },
+        {
+          "label": "请求结束后清理当前用户",
+          "path": "src/main/java/com/hmdp/utils/RefreshTokenInterceptor.java",
+          "symbol": "afterCompletion",
+          "line": 64,
+          "quote": "UserHolder.removeUser();"
+        }
+      ]
+    },
+    {
+      "id": "shop-cache",
+      "title": "店铺查询与缓存策略",
+      "question": "按 ID 查询店铺时，布隆过滤器的 key 不存在会怎样？通过过滤后默认采用哪种缓存查询方式？",
+      "ref": "",
+      "targets": [
+        {
+          "label": "过滤器键的存在性检查",
+          "path": "src/main/java/com/hmdp/utils/RedisBloomFilter.java",
+          "symbol": "mightContain",
+          "line": 71,
+          "quote": "if (!Boolean.TRUE.equals(stringRedisTemplate.hasKey(BLOOM_SHOP_KEY))) {"
+        },
+        {
+          "label": "查询入口的过滤判断",
+          "path": "src/main/java/com/hmdp/service/impl/ShopServiceImpl.java",
+          "symbol": "queryById",
+          "line": 91,
+          "quote": "if (!redisBloomFilter.mightContain(id)) {"
+        },
+        {
+          "label": "实际启用的缓存策略",
+          "path": "src/main/java/com/hmdp/service/impl/ShopServiceImpl.java",
+          "symbol": "queryById",
+          "line": 100,
+          "quote": "Shop shop = queryWithMutex(id);"
+        }
+      ]
+    },
+    {
+      "id": "rate-window",
+      "title": "滑动窗口限流",
+      "question": "滑动窗口限流用谁的时钟？脚本如何移除过期记录并判断达到上限？",
+      "ref": "",
+      "targets": [
+        {
+          "label": "读取服务端时间",
+          "path": "src/main/resources/rate_limit_sliding.lua",
+          "symbol": "rate_limit_sliding",
+          "line": 7,
+          "quote": "local t = redis.call('time')"
+        },
+        {
+          "label": "移除窗口外的记录",
+          "path": "src/main/resources/rate_limit_sliding.lua",
+          "symbol": "rate_limit_sliding",
+          "line": 13,
+          "quote": "redis.call('zremrangebyscore', KEYS[1], 0, now - window)"
+        },
+        {
+          "label": "统计窗口内记录数",
+          "path": "src/main/resources/rate_limit_sliding.lua",
+          "symbol": "rate_limit_sliding",
+          "line": 14,
+          "quote": "local count = redis.call('zcard', KEYS[1])"
+        },
+        {
+          "label": "判断是否达到限额",
+          "path": "src/main/resources/rate_limit_sliding.lua",
+          "symbol": "rate_limit_sliding",
+          "line": 15,
+          "quote": "if count >= limit then"
+        }
+      ]
+    },
+    {
+      "id": "reconcile",
+      "title": "秒杀对账与补偿",
+      "question": "秒杀对账发现订单已落库或未落库时分别怎么处理？重投失败达到上限会调用什么补偿？",
+      "ref": "",
+      "targets": [
+        {
+          "label": "订单已落库时修正流水",
+          "path": "src/main/java/com/hmdp/task/SeckillReconcileTask.java",
+          "symbol": "handleEntry",
+          "line": 77,
+          "quote": "seckillLedger.markDone(entry.getVoucherId(), entry.getOrderId());"
+        },
+        {
+          "label": "订单未落库时重新投递",
+          "path": "src/main/java/com/hmdp/task/SeckillReconcileTask.java",
+          "symbol": "handleEntry",
+          "line": 83,
+          "quote": "boolean sent = seckillMessageProducer.send(seckillLedger.toMessage(entry));"
+        },
+        {
+          "label": "重试上限判断",
+          "path": "src/main/java/com/hmdp/task/SeckillReconcileTask.java",
+          "symbol": "handleEntry",
+          "line": 90,
+          "quote": "if (retry >= maxRetry) {"
+        },
+        {
+          "label": "触发回滚补偿",
+          "path": "src/main/java/com/hmdp/task/SeckillReconcileTask.java",
+          "symbol": "handleEntry",
+          "line": 91,
+          "quote": "voucherOrderService.rollbackSeckillOrder("
+        }
+      ]
+    }
+  ]
+}

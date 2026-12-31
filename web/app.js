@@ -540,6 +540,10 @@ function route() {
 }
 async function init() {
   config = await api('/config');
+  if (config.projects) {
+    $('#projectsLink').classList.remove('hide');
+    $('#projectsLink').onclick = () => location.assign('/projects');
+  }
   $('#model').disabled = !config.model;
   budget.max = budget.defaultValue = String(config.max_tokens);
   budget.oninvalid = () => {

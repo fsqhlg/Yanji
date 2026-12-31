@@ -161,6 +161,10 @@ def build(store=None, *, model=None, workers=True, search=None):
     def home():
         return FileResponse(STATIC / "index.html")
 
+    from yanji.projects.routes import mount_projects
+
+    mount_projects(api, STATIC, enabled=store is None)
+
     @api.get("/examples/{key}")
     def example(key: str):
         # Never expose the reports directory or a live task through this endpoint.
@@ -176,6 +180,7 @@ def build(store=None, *, model=None, workers=True, search=None):
             "online": network.sandbox_ready(),
             "transport": "MCP" if search.__module__ == "yanji.mcp_client" else "HTTPS",
             "hybrid": bool(os.getenv("YANJI_EMBEDDINGS")),
+            "projects": store is None,
             "max_steps": MAX_STEPS,
             "max_tokens": MAX_TOKENS,
             "reservation_base": request_estimate(0),
@@ -218,6 +223,7 @@ def build(store=None, *, model=None, workers=True, search=None):
             "events": events,
             "result_label": report.result_label(s, events),
             "synthesis_spans": report.synthesis_spans(s, events),
+            "source_coverage": report.source_coverage(s),
             "verification": report.verify(s),
             "review_hint": report.review_hint(s),
         }

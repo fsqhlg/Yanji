@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>研迹 · 项目研究</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f4f6f3" />
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/projects.css" />
+    <link rel="stylesheet" href="/static/explorer.css" />
+    <link rel="stylesheet" href="/static/investigate.css" />
+    <link rel="stylesheet" href="/static/review.css" />
+    <script type="module" src="/static/projects.js"></script>
+  </head>
+  <body>
+    <aside id="rail">
+      <a href="/projects" class="brand"
+        ><img src="/static/mark.svg" alt="" width="35" height="35" />研迹 <small>YANJI</small></a
+      >
+      <div class="cap">项目研究</div>
+      <nav id="pages"></nav>
+      <section id="library"></section>
+      <footer id="foot"></footer>
+    </aside>
+    <main>
+      <header id="top"></header>
+      <div id="progress" role="status" hidden></div>
+      <div id="error" role="alert" hidden></div>
+      <article id="app" aria-live="polite"><p>正在读取工作台…</p></article>
+    </main>
+    <dialog id="modal"></dialog>
+  </body>
+</html>

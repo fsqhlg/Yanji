@@ -18,8 +18,11 @@ from yanji.store import Store
 def isolated_service(*, model=None, search=None):
     with tempfile.TemporaryDirectory() as temp, socket.socket() as sock, patch.dict(os.environ):
         path = Path(temp) / "isolated.db"
+        os.environ["YANJI_PROJECT_DB"] = str(Path(temp) / "projects.db")
         os.environ["YANJI_DB"] = str(path)
         for key in (
+            "DEEPSEEK_API_KEY",
+            "YANJI_CODE_KEY",
             "YANJI_PASSWORD",
             "YANJI_EMBEDDINGS",
             "RESEARCH_API_KEY",
@@ -33,7 +36,7 @@ def isolated_service(*, model=None, search=None):
         app = build(Store(path), model=model, search=search)
         sock.bind(("127.0.0.1", 0))
         origin = f"http://127.0.0.1:{sock.getsockname()[1]}"
-        server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+        server = uvicorn.Server(uvicorn.Config(app, log_level="warning", timeout_graceful_shutdown=3))
         worker = threading.Thread(target=server.run, kwargs={"sockets": [sock]})
         worker.start()
         try:

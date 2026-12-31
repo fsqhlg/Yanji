@@ -1,0 +1,222 @@
+:is(#investigate .side, .invForm .field, .invChoices > *, .invStats > *) {
+  min-width: 0;
+}
+#investigate {
+  overflow-wrap: anywhere;
+}
+#investigate .invForm {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 17px;
+}
+.invForm select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.invChoices,
+.invStats {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(120px, 1fr);
+  gap: 15px;
+}
+.invNotice {
+  background: var(--soft);
+  padding: 11px 14px;
+  border-radius: 8px;
+  color: var(--green);
+  line-height: 1.75;
+  font-size: 13px;
+}
+.invNotice.cloud {
+  background: #fff5e5;
+  color: #81551d;
+}
+.invHistory {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.invHistory > .spread,
+.invExamples h3 {
+  margin-bottom: 9px;
+}
+.invHistory a.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.invHistory a.question span:first-child:not(.pill) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.invHistory a.question small {
+  margin: 0;
+  font-weight: normal;
+}
+.invHistory .pill {
+  padding: 2px 6px;
+  margin-right: 4px;
+  font-size: 11px;
+}
+#investigate .spin {
+  width: 12px;
+  height: 12px;
+}
+.invHistory a.on {
+  border-top-color: #90b9ab;
+}
+.invStats {
+  padding: 14px;
+  background: var(--fog);
+  border-radius: 10px;
+  grid-template-columns: 0.8fr 1fr 1fr;
+}
+.invStats b {
+  display: block;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+#investigate .ref {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.invPreview pre {
+  max-height: 40vh;
+  white-space: pre-wrap;
+  overflow: auto;
+  padding: 15px;
+  background: #163531;
+  color: #d8eae5;
+  font: 12px/1.7 var(--mono);
+  border-radius: 9px;
+  margin: 9px 0 14px;
+}
+.invPreview button:disabled {
+  cursor: not-allowed;
+}
+.invBranches p,
+.invBranches > small {
+  display: block;
+  margin-block: 10px;
+}
+.invBranches > small {
+  margin-bottom: 0;
+}
+.invBranches summary {
+  color: var(--green);
+  padding-block: 6px;
+}
+.invPath {
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+}
+.invPath .row {
+  margin-top: 6px;
+}
+.invPath code {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.invPath b {
+  font-size: 13px;
+  color: var(--green);
+}
+.invPath details[open] {
+  background: var(--fog);
+  border-radius: 8px;
+  margin-top: 8px;
+  padding: 5px 12px 12px;
+}
+.invSteps {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: invstep;
+}
+.invSteps > li {
+  position: relative;
+  padding: 0 0 24px 40px;
+  line-height: 1.8;
+  counter-increment: invstep;
+}
+.invSteps > li:last-child {
+  padding-bottom: 0;
+}
+.invSteps > li::before {
+  content: counter(invstep, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: 600 12px/27px var(--mono);
+  text-align: center;
+  color: var(--green);
+  width: 27px;
+  border-radius: 8px;
+  background: var(--soft);
+}
+.invSteps > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 29px;
+  bottom: 2px;
+  left: 13px;
+  width: 1px;
+  background: var(--line);
+}
+.invSteps .mono,
+.invSteps p {
+  font-size: 13px;
+}
+.invSteps .mono {
+  color: var(--muted);
+  font-size: 12px;
+}
+.invSummary {
+  color: #426257;
+  white-space: pre-wrap;
+}
+.invSteps details {
+  margin-top: 5px;
+}
+.invSteps summary,
+.invPreview summary {
+  color: var(--green);
+  font-weight: 550;
+}
+@media (max-width: 880px) {
+  #investigate .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invHistory {
+    max-height: none;
+  }
+}
+@media (max-width: 580px) {
+  #pages {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #pages a {
+    flex-direction: column;
+    padding: 8px 0;
+    white-space: nowrap;
+  }
+  .invStats {
+    padding: 10px;
+    gap: 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .invChoices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 350px) {
+  #pages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #pages a {
+    flex-direction: row;
+  }
+}

@@ -577,6 +577,60 @@ def check_paraphrase(page):
     assert packet["evidence"][0]["text"] == original and packet["usage"]["calls"] == 4
 
 
+def check_source_panel(page, artifacts):
+    """Read distinct passages in the workbench and verify both download formats."""
+    from scripts.audit import inspect
+
+    for duplicate in (False, True):
+        page.click("#new")
+        page.fill("#topic", "两馆的夜间巡检分别由谁负责？")
+        page.select_option("#source", "notes")
+        page.select_option("#skill", "compare")
+        north = "北馆夜间巡检由值班工程师负责，闭馆后检查供电和温控。"
+        south = "南馆夜间巡检由安保组负责，交班前记录门禁状态。"
+        documents = [
+            ("北馆值班手册", north),
+            ("北馆副本" if duplicate else "南馆值班手册", north if duplicate else south),
+        ]
+        page.set_input_files(
+            "#files",
+            [
+                {"name": title + ".md", "mimeType": "text/plain", "buffer": text.encode()}
+                for title, text in documents
+            ],
+        )
+        page.click("#start")
+        page.wait_for_selector(".status.done")
+        page.reload()
+        panel = page.locator(".sourcePanel")
+        expect(panel.locator(".sourceLine")).to_have_count(1 if duplicate else 2)
+        if duplicate:
+            expect(panel).to_contain_text("还缺 1 个出处")
+            expect(panel).to_contain_text("实际引用 0 个")
+            expect(page.locator(".finding")).to_have_count(0)
+        else:
+            expect(panel).to_contain_text("已读 2 个出处 · 实际引用 2 个")
+            expect(panel.locator(".sourceLine small")).to_have_text(["第 1 条引用", "第 2 条引用"])
+            page.locator(".results").screenshot(path=artifacts / "sources.png")
+            for row in panel.locator(".sourceLine").all():
+                row.locator(".cite").first.click()
+                assert page.locator("#modal mark").inner_text() in (north, south)
+                page.click("#close")
+        page.set_viewport_size({"width": 375, "height": 812})
+        assert page.locator("main").evaluate("(el) => el.scrollWidth <= innerWidth")
+        page.set_viewport_size({"width": 1440, "height": 945})
+        with page.expect_download() as packet:
+            page.get_by_text("导出证据包").click()
+        data = json.loads(packet.value.path().read_bytes())
+        assert not inspect(data)
+        assert data["source_coverage"]["cited"] == (0 if duplicate else 2)
+        with page.expect_download() as md:
+            page.get_by_text("下载 Markdown").click()
+        assert f"实际引用 {data['source_coverage']['cited']} 个" in md.value.path().read_text(
+            "utf-8"
+        )
+
+
 def compare_revisions(page, artifacts):
     topic = "巡检录音需要保留多久？"
     page.click("#new")
@@ -748,6 +802,7 @@ def exercise(origin, artifacts, sent):
         check_blocked_heading(page)
         check_paraphrase(page)
         compare_revisions(page, artifacts)
+        check_source_panel(page, artifacts)
         page.close()
         reopened = browser.new_page(locale="zh-CN")
         reopened.set_default_timeout(12000)

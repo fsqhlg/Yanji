@@ -64,6 +64,25 @@ def verify(s):
     }
 
 
+def source_coverage(s):
+    """Group read and cited passages by the same source key used at admission."""
+    if s.get("skill") != "compare":
+        return None
+    cited = {ref for claim in s["claims"] for ref in claim["refs"]}
+    groups = {}
+    for doc in s["evidence"]:
+        group = groups.setdefault(doc["url"], {"refs": [], "cited": []})
+        group["refs"].append(doc["id"])
+        if doc["id"] in cited:
+            group["cited"].append(doc["id"])
+    return {
+        "required": s["guide"]["min_sources"],
+        "read": len(groups),
+        "cited": sum(bool(group["cited"]) for group in groups.values()),
+        "groups": list(groups.values()),
+    }
+
+
 def bundle(s, events):
     selected = {e["id"] for e in s["evidence"]}
     packet = {
@@ -91,6 +110,8 @@ def bundle(s, events):
         "reviews": s.get("reviews", {}),
         "events": events,
     }
+    if coverage := source_coverage(s):
+        packet["source_coverage"] = coverage
     if "token_budget" in s:
         packet["token_budget"] = s["token_budget"]
     return {**packet, "checksum": fingerprint(packet)}
@@ -175,6 +196,21 @@ def markdown(s, events=None):
         lines.extend([plain(claim["text"]) + " " + refs, ""])
         if review:
             lines.extend(["人工核对结果 · " + VERDICTS[review], ""])
+    if coverage := source_coverage(s):
+        lines.extend(
+            [
+                "## 出处核对",
+                "",
+                f"至少需要 {coverage['required']} 个出处，已读 {coverage['read']} 个，实际引用 {coverage['cited']} 个。",
+                "同一文档的不同片段只计一次。不同出处之间仍可能存在转述。",
+                "",
+            ]
+        )
+        for group in coverage["groups"]:
+            links = " ".join(f"[{ref}](#{ref.lower()})" for ref in group["refs"])
+            used = "、".join(group["cited"]) or "未引用"
+            lines.append(f"- {links} · 引用情况 {used}")
+        lines.append("")
     lines.extend(["## 证据", ""])
     for e in s["evidence"]:
         lines.extend(["### " + e["id"], "", plain(e["title"]), ""])

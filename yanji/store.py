@@ -19,8 +19,12 @@ ATTEMPTS = 3
 MEMORY_TTL = 30 * 86400
 
 
-class ModelDeferred(Exception):
+class DispatchDeferred(Exception):
     """The lease was released and a future dispatch time committed instead."""
+
+
+class ModelDeferred(DispatchDeferred):
+    pass
 
 
 class Conflict(Exception):
@@ -443,8 +447,6 @@ class Store:
                         keep_attempts=True,
                     )
                     return None
-                if provider == "arxiv":
-                    db.execute("INSERT OR REPLACE INTO limits VALUES(?,?)", (provider, now + 3.2))
             token = secrets.token_hex(16)
             db.execute(
                 "UPDATE runs SET lease=?,lease_until=?,attempts=attempts+1 WHERE id=?",
@@ -452,8 +454,49 @@ class Store:
             )
             return s, token, row["attempts"] + 1
 
+    def reserve_search(self, job, token):
+        """Recheck the provider in the last transaction before dispatch."""
+        with self.connection(write=True) as db:
+            row = self._leased_row(db, job, token)
+            if not row:
+                return False
+            s = row_state(row)
+            now = self.clock()
+            # Invalid or expired permissions go straight to the runner's
+            # approval challenge. They must not consume a slot or wait.
+            if not s["pending"].get("approved") or now >= s["pending"]["expires"]:
+                return True
+            provider = s["source"]
+            limit = db.execute("SELECT ready FROM limits WHERE provider=?", (provider,)).fetchone()
+            if not limit or limit[0] <= now:
+                if provider == "arxiv" and s["pending"]["expires"] > now:
+                    db.execute("INSERT OR REPLACE INTO limits VALUES(?,?)", (provider, now + 3.2))
+                return True
+            if s["status"] == "pausing":
+                s["status"] = "paused"
+            s["due"] = limit[0]
+            db.execute("UPDATE runs SET attempts=attempts-1 WHERE id=?", (job,))
+            self._write(
+                db,
+                s,
+                event("throttle", "等待数据源允许下一次请求", tool="search"),
+                keep_attempts=True,
+            )
+        raise DispatchDeferred
+
     def commit(self, s, token, info, *, retry=False):
         with self.connection(write=True) as db:
+            # A late response can only extend the provider deadline. It must
+            # never revive a removed run or commit any stale job-local state.
+            pending = s["pending"]
+            search = pending and network_call(s, pending)
+            if info.get("not_before") and (search or info.get("phase") == "decide"):
+                provider = s["source"] if search else "model:" + s["model_id"]
+                db.execute(
+                    """INSERT INTO limits VALUES(?,?) ON CONFLICT(provider)
+                             DO UPDATE SET ready=MAX(ready,excluded.ready)""",
+                    (provider, info["not_before"]),
+                )
             row = self._leased_row(db, s["id"], token)
             if not row:
                 return False
@@ -486,15 +529,6 @@ class Store:
                     s["status"] = "paused"
                 if s["status"] == "waiting":
                     s["pending"]["resume"] = "once"
-            pending = s["pending"]
-            search = pending and network_call(s, pending)
-            if info.get("not_before") and (search or info.get("phase") == "decide"):
-                provider = s["source"] if search else "model:" + s["model_id"]
-                db.execute(
-                    """INSERT INTO limits VALUES(?,?) ON CONFLICT(provider)
-                             DO UPDATE SET ready=MAX(ready,excluded.ready)""",
-                    (provider, info["not_before"]),
-                )
             if search and s["status"] == "failed":
                 pending["approved"] = False
             self._write(db, s, info, keep_attempts=retry)

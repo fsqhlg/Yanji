@@ -1,0 +1,133 @@
+.rvHeadline:not(:empty),
+.bmStats {
+  background: var(--fog);
+  padding: 16px;
+  border-radius: 12px;
+}
+.rvHeadline .actions,
+.rvActions {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.rvClaim {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  scroll-margin-top: 88px;
+}
+.rvClaim:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+.rvClaim p,
+.rvNote,
+.rvIssues,
+.rvOriginal {
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.rvIssues,
+.rvNote:not(:empty) {
+  border-left: 3px solid #be8737;
+  background: #fff7ea;
+  padding: 8px 14px;
+  border-radius: 6px;
+}
+.rvIssues.bad {
+  background: #fff0ed;
+  border-color: #ad422a;
+}
+.rvNote:not(:empty) {
+  background: var(--soft);
+  border-color: var(--green);
+}
+.rvFeedback summary,
+.rvOriginal summary {
+  cursor: pointer;
+  color: var(--green);
+  font-size: 13px;
+  margin-top: 10px;
+}
+.rvFeedback fieldset {
+  border: 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px 0;
+  min-width: 0;
+}
+.rvFeedback label {
+  display: grid;
+  gap: 6px;
+}
+.rvFeedback textarea,
+.rvFeedback select,
+.bench select {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 9px;
+  border-radius: 8px;
+  max-width: 100%;
+  font: inherit;
+}
+.bmStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.bmStats strong {
+  display: block;
+  color: var(--green);
+  font-size: 26px;
+  margin: 5px 0;
+}
+.bench summary,
+.bmTarget {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bench summary {
+  padding: 18px 22px;
+  cursor: pointer;
+}
+.bench summary b,
+.bmTarget span {
+  flex: 1;
+}
+.bench summary:after {
+  content: '＋';
+  color: var(--green);
+}
+.bench details[open] summary:after {
+  content: '−';
+}
+.bench details[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+.bench summary span {
+  font-size: 13px;
+}
+.bench .question,
+.bench .actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 700px) {
+  .bmStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bench summary b {
+    flex-basis: 100%;
+  }
+  .bmTarget span {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .bench summary {
+    padding: 14px;
+  }
+  .rvHeadline .actions {
+    flex-wrap: wrap;
+  }
+}

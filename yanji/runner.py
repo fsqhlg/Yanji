@@ -12,7 +12,7 @@ from functools import partial
 from . import agent, grounding, network
 from .contracts import Rejected, Transient, Unavailable, fingerprint
 from .model import BudgetReached
-from .store import ATTEMPTS, ModelDeferred, event, request_permission
+from .store import ATTEMPTS, DispatchDeferred, event, request_permission
 from .windows import matches_request
 
 log = logging.getLogger("yanji.runner")
@@ -93,8 +93,9 @@ class Runner:
         name, args = choice
         call = agent.validate(s, name, args, visible=metrics.get("context", {}).get("spans"))
         guard = None
-        if s["model"] and name == "finish" and s["source"] == "notes":
-            guard = grounding.concern(
+        if s["model"] and name == "finish":
+            guard = grounding.check_claims(
+                s["source"],
                 s["topic"],
                 s["evidence"],
                 call["args"]["claims"],
@@ -163,8 +164,13 @@ class Runner:
                 if not matches_request(ctx, s["evidence"]):
                     raise Unavailable("归纳请求与保存的证据窗口不一致，已停止执行")
                 metrics["evidence_digest"] = ctx["evidence_digest"]
-            if s["source"] == "notes" and grounding.concern(
-                s["topic"], s["evidence"], args["claims"], visible=spans, candidates=s["candidates"]
+            if grounding.check_claims(
+                s["source"],
+                s["topic"],
+                s["evidence"],
+                args["claims"],
+                visible=spans,
+                candidates=s["candidates"],
             ):
                 raise Rejected("已保存提议缺少完整的限定依据，请重新核对。")
         agent.validate(s, name, args, visible=spans)
@@ -175,7 +181,9 @@ class Runner:
         if agent.network_call(s, p):
             # Approval alone does not authorize a cancelled or superseded worker.
             # Recheck the lease immediately before dispatch, not just at commit.
-            if not self.store.renew(s["id"], token):
+            if not self.store.renew(s["id"], token) or not self.store.reserve_search(
+                s["id"], token
+            ):
                 raise Unavailable("任务已停止或执行权已转移，本次检索未发出")
             if not p.get("approved") or self.store.clock() >= p["expires"]:
                 request_permission(s, self.store.clock())
@@ -207,8 +215,8 @@ class Runner:
                     info = self._decide(s, metrics, token)
                 else:
                     info = self._act(s, metrics, token)
-        except ModelDeferred:
-            return True  # reserve_model already checkpointed the wait and released the lease
+        except DispatchDeferred:
+            return True  # the reservation already checkpointed the wait and released the lease
         except Rejected as exc:
             # A protocol error is a new observation, not a blind network retry.
             s = original

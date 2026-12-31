@@ -210,9 +210,38 @@ function rate(s, index, hooks) {
     buttons,
   );
 }
+function sourcePanel(s, summary) {
+  const docs = new Map(s.evidence.map((e) => [e.id, e]));
+  const gap = summary.required - summary.read;
+  const message = gap > 0
+    ? '还缺 ' + gap + ' 个出处。同一文档读多段也只算一次。'
+    : '同一文档的片段已合并计数。不同出处仍可能互相转述。';
+  const panel = div(
+    'sourcePanel',
+    div('row', el('strong', '', '出处核对'), small('至少 ' + summary.required + ' 个出处')),
+    p('已读 ' + summary.read + ' 个出处 · 实际引用 ' + summary.cited + ' 个'),
+  );
+  for (const group of summary.groups) {
+    const evidence = group.refs.map((id) => docs.get(id)).filter(Boolean);
+    if (!evidence.length) continue;
+    const positions = s.claims.flatMap((claim, i) =>
+      claim.refs.some((id) => group.cited.includes(id)) ? [i + 1] : [],
+    );
+    panel.append(div(
+      'sourceLine',
+      el('strong', '', evidence[0].title),
+      div('flex', ...evidence.map((d) => btn(d.id, 'cite', inspect(s, d)))),
+      small(positions.length ? '第 ' + positions.join('、') + ' 条引用' : '未引用'),
+    ));
+  }
+  panel.append(small(message));
+  return panel;
+}
+
 function reportBody(s, hooks) {
   const box = div();
   if (s.example && s.status === 'replay') return hooks.frame(s);
+  if (!s.example && s.source_coverage) box.append(sourcePanel(s, s.source_coverage));
   if (!s.claims.length) {
     const finished = s.status === 'done';
     box.append(

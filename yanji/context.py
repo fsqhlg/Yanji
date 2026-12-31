@@ -4,6 +4,7 @@ import re
 
 from .agent import available, minimum, scope_count, unread
 from .contracts import CONTEXT_BYTES, MAX_COMPLETION, MAX_STEPS, Unavailable, compact, schema
+from .grounding import recalled_note
 from .retrieval import terms
 from .windows import evidence_digest, window
 
@@ -55,7 +56,7 @@ def build_context(s):
             system += (
                 "复合问题需逐项回答。将不同出处的关键做法分为独立结论，分别引用，保留必要条件。"
             )
-        if s["source"] == "notes":
+        if s["source"] == "notes" or any(map(recalled_note, s["evidence"])):
             system += "保留原文的适用条件、完整单位和生效版本，区分现行与废止条款。"
     elif s["queries"]:
         system += "如果要搜索，请提取更短的关键词，禁止重复已有检索词。"
@@ -77,6 +78,13 @@ def build_context(s):
     for source, entry in zip(s["evidence"], body["evidence"], strict=True):
         if source.get("origin") == "memory":
             entry["origin"] = "收藏快照，可能已过时"
+    if s["guide"]["min_sources"] > 1 and (body["options"] or body["evidence"]):
+        # Opaque labels reveal neither document URLs nor the content of unread notes.
+        groups = {}
+        by_id = {d["id"]: groups.setdefault(d["url"], len(groups) + 1) for d in s["candidates"]}
+        for row in body["options"] + body["evidence"]:
+            row["source_group"] = by_id[row["id"]]
+        system += "同一 source_group 的片段只算一个出处，优先阅读不同出处。"
     tools = [schema(n) for n in names]
     for tool in tools:
         f = tool["function"]

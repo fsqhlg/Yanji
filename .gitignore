@@ -17,3 +17,14 @@ node_modules/
 /reports/**
 *.jsonl.gz
 *.pdf
+
+# Local credentials and tool output
+*.dpapi
+*.key
+*.pem
+*.p12
+*.pfx
+.secrets/
+*.log
+/output/
+.playwright-cli/

@@ -18,8 +18,8 @@ from yanji.contracts import (
     request_estimate,
     token_total,
 )
-from yanji.grounding import concern
-from yanji.report import VERDICTS, review_hint, verify
+from yanji.grounding import check_claims
+from yanji.report import VERDICTS, review_hint, source_coverage, verify
 from yanji.store import Conflict
 from yanji.windows import matches_request, visible_evidence
 
@@ -171,6 +171,19 @@ def inspect(packet):
         problems.append("evidence")
     if packet["claims"] and not actual["intact"]:
         problems.append("citations")
+    if packet.get("skill") == "compare":
+        guide = packet.get("guide")
+        target = guide.get("min_sources") if isinstance(guide, dict) else None
+        if type(target) is not int or target < 2:
+            problems.append("source-coverage")
+        else:
+            actual_sources = source_coverage(packet)
+            if (packet["claims"] and actual_sources["cited"] < target) or (
+                "source_coverage" in packet and packet["source_coverage"] != actual_sources
+            ):
+                problems.append("source-coverage")
+    elif "source_coverage" in packet:
+        problems.append("source-coverage")
     if "review_hint" in packet and packet["review_hint"] != review_hint(packet):
         problems.append("review-hint")
     if (
@@ -288,10 +301,10 @@ def inspect(packet):
             if kind == "decision" and e["tool"] == "finish":
                 read_docs = packet["evidence"][: len(reads)]
                 if (
-                    packet["source"] == "notes"
-                    and "evidence_digest" in ctx
+                    "evidence_digest" in ctx
                     and matches_request(ctx, read_docs)
-                    and concern(
+                    and check_claims(
+                        packet["source"],
                         packet["topic"],
                         read_docs,
                         e["args"]["claims"],
