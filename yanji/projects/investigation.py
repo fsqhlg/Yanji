@@ -32,6 +32,55 @@ def _step(box, tool, arg, purpose):
     return dict(tool=tool, arg=arg, purpose=purpose, java_methods=java_methods, **result)
 
 
+def _paired_writes(box, refs):
+    """Find two Java update chains testing the same old value, writing different values."""
+    seen = {}
+    for ref in refs[:12]:
+        part = box.src.parts[ref]
+        if not part["fn"] or box.data["files"][part["file"]]["lang"] != "Java":
+            continue
+        for statement in box.src.body(ref).split(";"):
+            if not re.search(r"\bupdate\s*\(", statement):
+                continue
+            for name, old in re.findall(r'\.eq\("(\w+)",\s*([^\n]+)\)\s*$', statement, re.M):
+                new = re.search(r'\.set\("' + name + r'",\s*([^\n]+)\)\s*$', statement, re.M)
+                if not new:
+                    continue
+                key = (part["file"], name, old.strip())
+                prior = seen.get(key)
+                if prior and prior[0] != ref and prior[1] != new[1].strip():
+                    return [prior[0], ref]
+                seen[key] = (ref, new[1].strip())
+    return []
+
+
+def _gate_note(caller, callee, method):
+    """Resolve a literal boolean return and a direct (possibly negated) Java guard."""
+    if not re.fullmatch(r"\w+", method):
+        return ""
+    for a in caller:
+        match = re.fullmatch(
+            r"\s*if\s*\(\s*(!?)\s*(?:\w+\.)*" + method + r"\([^()]*\)\s*\)\s*\{\s*",
+            a["quote"],
+        )
+        if not match:
+            continue
+        by_line = {v["line"]: v["quote"].strip() for v in callee}
+        notes = []
+        for n, text in sorted(by_line.items()):
+            branch = re.fullmatch(r"if\s*\((.+)\)\s*\{", text)
+            value = re.fullmatch(r"return (true|false);", by_line.get(n + 1, ""))
+            if branch and value:
+                taken = (value[1] == "true") != bool(match[1])
+                notes.append(
+                    f"执行到 {text} 且条件为真时，{method} 返回 {value[1]}，"
+                    f"调用方 {a['quote'].strip()} 的条件为 {str(taken).lower()}，"
+                    + ("进入该分支。" if taken else "跳过该分支，继续后续代码。")
+                )
+        return "".join(notes)[:650]
+    return ""
+
+
 def initial_steps(data, question, ref):
     box = Toolbox(data)
     if ref:
@@ -47,8 +96,15 @@ def initial_steps(data, question, ref):
                 dict(
                     _step(box, "read_function", guard, "核实条件中调用的方法及其布尔返回值"),
                     predicate=True,
+                    gate_method=box.src.parts[guard]["name"],
                 )
             )
+        elif re.search(r"并发|双方|覆盖|两处|对比|比较|写入条件|concurren|compare", question, re.I):
+            pair = _paired_writes(box, search["refs"])
+            for target in pair:
+                if target != search["refs"][0]:
+                    steps.append(_step(box, "read_function", target, "对照同一字段的条件更新"))
+                next(s for s in steps if s["arg"] == target)["paired_write"] = True
     return steps
 
 
@@ -187,6 +243,20 @@ def plan(run):
                 or s["tool"] == "read_function"
                 and s["arg"] == steps[0]["refs"][0]
             ]
+        if any(s.get("paired_write") for s in steps):
+            steps = [s for s in steps if s.get("paired_write")]
+            start += (
+                "对比两个方法的写操作。分别引用更新链中的条件行，区分写入条件与更新前的普通判断。\n"
+            )
+        for s in steps:
+            if s.get("gate_method"):
+                note = _gate_note(steps[0]["anchors"], s["anchors"], s["gate_method"])
+                if note:
+                    start += (
+                        "下列是程序计算的布尔值。answer 和 findings 都必须与之相符，注意区分不同输入。\n"
+                        + note
+                        + "\n"
+                    )
         evidence = _pick_evidence(steps)
         if not evidence:
             raise engine.ModelError("未找到可以逐行核对的证据。请指定方法或换用具体的标识符。")
@@ -286,6 +356,16 @@ def _report(output, evidence):
         findings=findings,
         limitations=_string(output.get("limitations"), 800),
     )
+
+
+def fallback_action(req, steps):
+    """Ignore the rejected command. Only choose a read from the current menu."""
+    options = req.schema["properties"]["tool"]["enum"]
+    if len(steps) == 1 and steps[0]["tool"] == "read_function":
+        branch = "analyze_branches:" + steps[0]["arg"]
+        if branch in options:
+            return branch
+    return next((x for x in options if x.startswith("read_function:")), None)
 
 
 def apply_result(run, data, req, output):

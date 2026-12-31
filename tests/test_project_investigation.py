@@ -251,6 +251,74 @@ class InvestigationAPI(unittest.TestCase):
         self.assertEqual(self.client.delete(self.detail).status_code, 200)
         self.assertEqual(self.client.get(self.detail).status_code, 404)
 
+    def test_gate_note_requires_adjacent_literal_and_direct_guard(self):
+        caller = [dict(quote="if (!gate.accepts(id)) {")]
+        body = [dict(line=1, quote="if (!ready) {"), dict(line=2, quote="return true;")]
+        note = investigation._gate_note(caller, body, "accepts")
+        self.assertIn("条件为 false", note)
+        self.assertIn("跳过", note)
+        self.assertFalse(investigation._gate_note(caller, body, "unknown"))
+        body[1]["line"] += 1
+        self.assertFalse(investigation._gate_note(caller, body, "accepts"))
+
+    def test_paired_writes_require_same_old_and_distinct_new_values(self):
+        from types import SimpleNamespace
+
+        def chain(old, new):
+            return f'update()\n.eq("stage", {old})\n.set("stage", {new})\n.update();'
+
+        bodies = {"S1": chain(1, 2), "S2": chain(3, 4), "S3": chain(1, 2), "S4": chain(1, 3)}
+        src = SimpleNamespace(parts={k: dict(fn=True, file=0) for k in bodies}, body=bodies.get)
+        box = SimpleNamespace(src=src, data={"files": [dict(lang="Java")]})
+        self.assertFalse(investigation._paired_writes(box, list(bodies)[:3]))
+        first, last = investigation._paired_writes(box, list(bodies))
+        self.assertIn(first, ("S1", "S3"))
+        self.assertEqual(last, "S4")
+
+    def test_cloud_invalid_action_uses_local_read_without_extra_charge(self):
+        os.environ["DEEPSEEK_API_KEY"] = KEY
+        self.responses = [choice("unknown")]
+        self.control(self.start(model=MODEL), "confirm")
+        state = self.wait("preview")
+        self.assertEqual(len(self.cloud), 1)
+        self.assertEqual(state["steps"][-1]["tool"], "analyze_branches")
+        self.assertEqual(state["recoveries"][0]["call"], 1)
+        self.assertEqual(state["tokens"], 27)
+
+    def test_cloud_retry_requires_new_preview_and_rejects_unknown_line(self):
+        os.environ["DEEPSEEK_API_KEY"] = KEY
+        self.responses = [choice(), choice(), report("S99999:999"), report(f"{self.ref}:4")]
+        state = self.start(model=MODEL, max_calls=4)
+        for i in range(3):
+            self.control(state, "confirm")
+            state = self.wait("preview")
+            self.assertEqual(len(self.cloud), i + 1)
+        self.assertIsNone(state["report"])
+        self.assertIn("上次输出", state["preview"]["messages"][1]["content"])
+        self.control(state, "confirm")
+        done = self.wait()
+        self.assertEqual((done["calls"], done["tokens"]), (4, 108))
+        self.assertEqual(self.cloud[-1], state["preview"])
+
+    def test_cloud_rejects_multiple_commands_and_deduplicates_valid_refs(self):
+        schema = engine.obj(question=engine.STR)
+        raw = json.dumps({"question": "ok"})
+        self.assertEqual(deepseek._decode("```json" + raw + "```", schema)["question"], "ok")
+        for bad in (raw + raw, raw + "说明", raw[:-1]):
+            with self.assertRaises(deepseek.InvalidOutput):
+                deepseek._decode(bad, schema)
+        refs = [f"S1:{i}" for i in range(6)]
+        shape = engine.obj(
+            findings=engine.arr(engine.obj(citations=engine.arr(engine.options(*refs), 1, 5)), 1, 5)
+        )
+
+        def parse(values):
+            return deepseek._decode(json.dumps(dict(findings=[dict(citations=values)])), shape)
+
+        self.assertEqual(parse(refs[:1] * 7)["findings"][0]["citations"], refs[:1])
+        with self.assertRaises(deepseek.InvalidOutput):
+            parse(refs)
+
     def test_cloud_two_approvals_exact_bodies_no_secrets(self):
         self.responses = [choice(), report(f"{self.ref}:4")]
         first = self.start(model=MODEL)

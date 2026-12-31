@@ -4,6 +4,7 @@ import json
 import os
 import time
 from contextlib import closing, contextmanager
+from dataclasses import replace
 from typing import Literal
 from uuid import uuid4
 
@@ -42,10 +43,26 @@ def _prepare(run):
             if not os.getenv("YANJI_CODE_MODEL"):
                 raise engine.ModelError("未配置本地模型。")
             return req, None, len((engine.SYSTEM + req.prompt).encode("utf-8"))
+        if req.evidence is not None and run.get("report_retry"):
+            req = replace(
+                req,
+                prompt=req.prompt
+                + (
+                    "\n上次输出校验未通过。重新独立生成一个 JSON 对象，"
+                    "逐个核实引用编号，每项只选 1 至 2 个编号。禁止多余文字或第二个对象。"
+                ),
+            )
         payload = deepseek.build_payload(run["model"], req.prompt, req.schema, req.limit)
         return req, payload, deepseek.prompt_size(payload)
 
-    req, payload, size = prepare_request(run["conclude"])
+    # Keep one confirmation available for correcting a malformed cloud report.
+    reserve = (
+        run["model"] != "local"
+        and run["max_calls"] >= 4
+        and run["max_calls"] - run["calls"] == 2
+        and any(s["anchors"] for s in run["steps"])
+    )
+    req, payload, size = prepare_request(run["conclude"] or reserve)
     # Leave room for a UTF-8 report prompt including its schema and example.
     if req.evidence is None and (
         run["prompt_bytes"] + size + 40_000 > investigation.MAX_PROMPT_BYTES
@@ -276,9 +293,31 @@ class Investigations:
                     if run["status"] != "running":
                         return
                     req, reader = self._reserve(db, run)
-                output = reader.generate(req.prompt, req.schema, req.limit)
-                data = self.store.get(pid) if req.evidence is None else None
-                investigation.apply_result(run, data, req, output)
+                try:
+                    output = reader.generate(req.prompt, req.schema, req.limit)
+                except deepseek.InvalidOutput as exc:
+                    if run["calls"] >= run["max_calls"]:
+                        raise
+                    if req.evidence is not None:
+                        run["report_retry"] = True
+                        action = "等待确认后重新整理证据"
+                    else:
+                        tool = investigation.fallback_action(req, run["steps"])
+                        if tool:
+                            safe = dict(tool=tool, arg="", purpose="本地回退，核对已有候选源码")
+                            investigation.apply_result(run, self.store.get(pid), req, safe)
+                            action = "改用本地只读工具 " + tool
+                        elif any(s["anchors"] for s in run["steps"]):
+                            run["conclude"] = True
+                            action = "转入已有证据整理"
+                        else:
+                            raise
+                    run.setdefault("recoveries", []).append(
+                        dict(call=run["calls"], reason=str(exc), action=action)
+                    )
+                else:
+                    data = self.store.get(pid) if req.evidence is None else None
+                    investigation.apply_result(run, data, req, output)
                 with self.transaction() as db:
                     latest = _load(db, pid, rid)
                     run.update(revision=latest["revision"], tokens=run["tokens"] + reader.tokens)

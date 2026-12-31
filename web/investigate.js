@@ -274,6 +274,7 @@ export async function renderInvestigation(
         <div><small>累计用量</small><b>${x.tokens.toLocaleString()} tokens</b></div>
         <div><small>累计提示词</small><b>${x.prompt_bytes.toLocaleString()} 字节</b></div>
       </div>
+      ${(x.recoveries || []).map(r => '<p class="small">第 ' + esc(r.call) + ' 次调用 · ' + esc(r.reason) + esc(r.action) + '</p>').join('')}
       ${x.message ? `<p class="${x.status === 'failed' ? 'danger' : 'small'}">${esc(x.message)}</p>` : ''}
       <div class="formrow">${hasRef(x.ref) ? btn('source', '起点 · ' + name(x.ref), 'code', x.ref, 'ref') : '<small>从问题搜索开始</small>'}
       ${control}</div>

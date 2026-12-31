@@ -123,6 +123,15 @@ class DeepSeekTests(unittest.TestCase):
                 reader.generate(PROMPT, obj(question=STR), 12)
             self.assertNotIn(KEY, str(failure.exception))
 
+    def test_truncation_discards_even_valid_looking_prefix(self):
+        from yanji.projects.deepseek import InvalidOutput
+
+        self.response = completion('{"question":"ok"}', reason="length")
+        reader = DeepSeekReader(MODEL, key=KEY)
+        with self.assertRaises(InvalidOutput):
+            reader.generate(PROMPT, obj(question=STR), 30)
+        self.assertEqual((reader.calls, reader.tokens), (1, 27))
+
     def test_preflight_limits_are_cumulative(self):
         size = prompt_size(build_payload(MODEL, PROMPT, SCHEMA, 12))
         for config in [{"max_calls": 1}, {"max_prompt_bytes": size}, {"max_output_tokens": 17}]:

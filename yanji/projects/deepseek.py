@@ -16,6 +16,32 @@ class DeepSeekError(ModelError):
     """Messages may be shown directly to users. Never include provider bodies or headers."""
 
 
+class InvalidOutput(DeepSeekError):
+    """Recoverable syntax or shape error. Never return raw model text."""
+
+
+def _decode(content, schema):
+    # Only remove a wrapper covering the entire message. Never accept a prefix
+    # of multiple actions, or repair an unknown citation by guessing a line.
+    text = content.strip()
+    fence = re.fullmatch(r"`{3}(?:json)?\s*(.*?)\s*`{3}", text, re.I | re.S)
+    if fence:
+        text = fence[1]
+    try:
+        result = json.loads(text, object_pairs_hook=_unique_object)
+    except json.JSONDecodeError:
+        raise InvalidOutput("模型未返回单个完整的 JSON 对象。") from None
+    if isinstance(result, dict) and "findings" in schema["properties"]:
+        items = result.get("findings")
+        for item in items if isinstance(items, list) else []:
+            refs = item.get("citations") if isinstance(item, dict) else None
+            if isinstance(refs, list) and all(isinstance(x, str) for x in refs):
+                item["citations"] = list(dict.fromkeys(refs))
+    if not _matches(result, schema):
+        raise InvalidOutput("模型字段或引用超出允许范围。")
+    return result
+
+
 def _example(schema, index=0):
     """Use the actual investigation fields rather than an unrelated JSON example."""
     match schema["type"]:
@@ -85,6 +111,18 @@ def build_payload(model: str, prompt: str, schema: dict, limit: int) -> dict:
         f"{SYSTEM}\n只返回符合以下 JSON Schema 的 JSON 对象，不输出思考过程或代码围栏。"
         f"\nJSON Schema：{shape}\n格式示例（仅展示结构，内容和编号不能作为证据）：{example}"
     )
+    if "tool" in schema["properties"]:
+        system += (
+            "\n本轮只选一个工具，仅输出一个对象。不要模拟工具结果，不要输出下一步。"
+            "tool 必须逐字复制枚举值。purpose 限 25 字。写完右花括号立即停止。"
+        )
+    if "findings" in schema["properties"]:
+        system += (
+            "\n输出一个简短对象。answer 不超过 220 字。每条 finding 只解释一个事实，"
+            "citations 仅选 1 到 3 行最直接的证据，最多 5 行，禁止整段照抄行号。"
+            "分别引用每个判断条件、实际操作和失败分支，检查否定与异常范围。"
+            "所有字段使用标准 JSON 双引号，正文中避免使用英文双引号。"
+        )
     return {
         "model": model,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
@@ -182,14 +220,14 @@ class DeepSeekReader:
             self.output_tokens += used_out
             self._remaining_output += limit - used_out
             choice = data["choices"][0]
+            if choice["finish_reason"] == "length":
+                raise InvalidOutput("模型输出达到长度上限，已丢弃不完整内容。")
             if choice["finish_reason"] != "stop":
                 raise DeepSeekError("DeepSeek 未完整生成回答，请缩小调查范围。")
             content = choice["message"]["content"]
             if not isinstance(content, str) or not content.strip():
                 raise DeepSeekError("DeepSeek 未返回有效内容。")
-            result = json.loads(content, object_pairs_hook=_unique_object)
-            if not _matches(result, schema):
-                raise DeepSeekError("DeepSeek 回答不符合调查所需的字段约束。")
+            result = _decode(content, schema)
             # Check decoded strings (including JSON escapes) before persisting any answer.
             encoded = json.dumps(result, ensure_ascii=False).encode("utf-8")
             if self._key.get_secret_value().encode() in encoded:
