@@ -6,6 +6,9 @@ import re
 import httpx
 from pydantic import SecretStr
 
+from yanji.contracts import Transient, Unavailable, decode_object
+
+from . import responses
 from .engine import SYSTEM, ModelError
 
 MODEL_IDS = ("deepseek-flash", "deepseek-v4-pro")
@@ -37,7 +40,7 @@ def _decode(content, schema):
             refs = item.get("citations") if isinstance(item, dict) else None
             if isinstance(refs, list) and all(isinstance(x, str) for x in refs):
                 item["citations"] = list(dict.fromkeys(refs))
-    if not _matches(result, schema):
+    if not responses.matches(result, schema):
         raise InvalidOutput("模型字段或引用超出允许范围。")
     return result
 
@@ -57,34 +60,6 @@ def _example(schema, index=0):
             return f"S{index + 1}" if "pattern" in schema else "示例文本"
         case _:
             raise DeepSeekError("调查请求的字段类型不受支持。")
-
-
-def _matches(value, schema):
-    """Validate the JSON Schema subset produced by engine.obj, arr, options, STR and ID."""
-    if "enum" in schema and value not in schema["enum"]:
-        return False
-    match schema["type"]:
-        case "object":
-            fields = schema["properties"]
-            if not isinstance(value, dict) or not value.keys() >= set(schema.get("required", [])):
-                return False
-            if schema.get("additionalProperties") is False and value.keys() - fields.keys():
-                return False
-            return all(_matches(value[k], fields[k]) for k in value.keys() & fields.keys())
-        case "array":
-            return (
-                isinstance(value, list)
-                and schema.get("minItems", 0) <= len(value) <= schema.get("maxItems", len(value))
-                and all(_matches(item, schema["items"]) for item in value)
-            )
-        case "string":
-            return (
-                isinstance(value, str)
-                and schema.get("minLength", 0) <= len(value) <= schema.get("maxLength", len(value))
-                and ("pattern" not in schema or re.fullmatch(schema["pattern"], value) is not None)
-            )
-        case _:
-            return False
 
 
 def _unique_object(pairs):
@@ -195,44 +170,30 @@ class DeepSeekReader:
         self.prompt_bytes += size
         self._remaining_output -= limit
         try:
-            with httpx.Client(
-                timeout=httpx.Timeout(90, connect=10), trust_env=False, follow_redirects=False
-            ) as client:
-                response = client.post(
-                    ENDPOINT,
-                    json=payload,
-                    headers={"Authorization": "Bearer " + self._key.get_secret_value()},
-                )
-            if response.status_code != 200:
-                message = _STATUS_MESSAGES.get(response.status_code, "DeepSeek 服务未正常响应。")
-                raise DeepSeekError(message)
-            data = response.json()
-            usage = data["usage"]
-            used_in, used_out = usage["prompt_tokens"], usage["completion_tokens"]
-            if (
-                type(used_in) is not int
-                or type(used_out) is not int
-                or used_in < 0
-                or not 0 <= used_out <= limit
-            ):
-                raise DeepSeekError("DeepSeek 返回的用量信息异常。")
+            raw = responses.post(
+                ENDPOINT, payload, self._key.get_secret_value(), timeout=90, connect_timeout=10
+            )
+            data = decode_object(raw)
+            used_in, used_out = responses.token_parts(data.get("usage"), limit)
             self.input_tokens += used_in
             self.output_tokens += used_out
             self._remaining_output += limit - used_out
-            choice = data["choices"][0]
-            if choice["finish_reason"] == "length":
+            content = responses.completion(data)
+            if content is None:
                 raise InvalidOutput("模型输出达到长度上限，已丢弃不完整内容。")
-            if choice["finish_reason"] != "stop":
-                raise DeepSeekError("DeepSeek 未完整生成回答，请缩小调查范围。")
-            content = choice["message"]["content"]
-            if not isinstance(content, str) or not content.strip():
-                raise DeepSeekError("DeepSeek 未返回有效内容。")
             result = _decode(content, schema)
             # Check decoded strings (including JSON escapes) before persisting any answer.
             encoded = json.dumps(result, ensure_ascii=False).encode("utf-8")
             if self._key.get_secret_value().encode() in encoded:
                 raise DeepSeekError("DeepSeek 回答包含敏感信息，已丢弃。")
             return result
+        except responses.StatusError as exc:
+            message = _STATUS_MESSAGES.get(exc.code, "DeepSeek 服务未正常响应。")
+            raise DeepSeekError(message) from None
+        except (Transient, Unavailable) as exc:
+            raise DeepSeekError(str(exc)) from None
+        except responses.Refused:
+            raise DeepSeekError("模型拒绝本轮请求，已停止调查。") from None
         except httpx.TimeoutException:
             raise DeepSeekError("DeepSeek 请求超时，已停止本次调用。") from None
         except (httpx.HTTPError, OSError):

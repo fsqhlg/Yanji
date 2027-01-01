@@ -89,7 +89,9 @@ class Graph:
             return method_ref
         return self.lines.get(n)
 
-    def link(self, src, dst, number, label, kind="call", inferred=False, evidence=()):
+    def link(
+        self, src, dst, number, label, kind="call", inferred=False, evidence=(), *, byte_column=None
+    ):
         if not dst or not src or src == dst:
             return
         at = self.location(src, number)
@@ -98,6 +100,7 @@ class Graph:
                 source=src,
                 target=dst,
                 line=number,
+                **({"byte_column": byte_column} if byte_column is not None else {}),
                 snippet=at["snippet"],
                 label=label,
                 kind=kind,
@@ -150,17 +153,19 @@ class Graph:
             # Partial symbol tables cannot prove uniqueness.
             self.edges.clear()
             return
-        for src, n, owner, name, arity in self.pending:
+        for src, n, owner, name, arity, column in self.pending:
             dst = self.defs.get((owner, name, arity), [])
             if len(dst) == 1:
-                self.link(src, dst[0], n, "方法调用")
+                self.link(src, dst[0], n, "方法调用", byte_column=column)
             elif not dst and owner in self.implementations:
                 impls = self.implementations[owner]
                 if len(impls) == 1:
                     impl = next(iter(impls))
                     candidates = self.defs.get((impl, name, arity), [])
                     if len(candidates) == 1:
-                        self.link(src, candidates[0], n, "接口实现", inferred=True)
+                        self.link(
+                            src, candidates[0], n, "接口实现", inferred=True, byte_column=column
+                        )
                 else:
                     self.skipped.add(src)
             elif len(dst) > 1:
@@ -210,7 +215,7 @@ class Graph:
                         calls.append((line(ident), text(ident)))
             for n, callee in calls:
                 if callee not in shadow:
-                    self.pending.append((self.site(src, n), n, owner, callee, None))
+                    self.pending.append((self.site(src, n), n, owner, callee, None, None))
 
     def java(self, root):
         package = ""
@@ -350,7 +355,7 @@ class Graph:
                 target = qualify(declared or key)
             else:
                 continue
-            self.pending.append((src, n, target, name, len(args)))
+            self.pending.append((src, n, target, name, len(args), method_name.start_point.column))
             if not args:
                 continue
             if name == "execute" and declared in {

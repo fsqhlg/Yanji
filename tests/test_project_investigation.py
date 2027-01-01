@@ -14,7 +14,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from tests.test_project_deepseek import KEY, MODEL, completion
+from tests.test_project_deepseek import KEY, MODEL, completion, mock_provider
 from tests.test_projects import SHA, archive
 from yanji.projects import deepseek, engine, indexing, investigation, routes
 from yanji.projects import investigation_routes as api
@@ -71,25 +71,16 @@ class InvestigationAPI(unittest.TestCase):
         self.pid = self.store.store(data)
         self.store.store({"claim": "private-history"}, self.pid, "audit")
         self.url = f"/api/projects/{self.pid}/investigations"
-        self.post = self.enterContext(
-            patch.object(
-                httpx.Client, "send", autospec=True, side_effect=self._transport(httpx.Client.send)
-            )
-        )
         self.cloud = []
         self.responses = []
+        self.enterContext(mock_provider(self._transport))
 
-    def _transport(self, original):
-        def send(client, req, *args, **kwargs):
-            if req.url.host == "testserver":
-                return original(client, req, *args, **kwargs)
-            # Unexpected endpoints must never contact a real server.
-            self.assertEqual(str(req.url), deepseek.ENDPOINT)
-            self.cloud.append(json.loads(req.content))
-            self.assertEqual(req.headers["authorization"], "Bearer " + KEY)
-            return completion(json.dumps(self.responses.pop(0)))
-
-        return send
+    def _transport(self, req):
+        self.assertEqual(str(req.url), deepseek.ENDPOINT)
+        self.cloud.append(json.loads(req.content))
+        self.assertEqual(req.headers["authorization"], "Bearer " + KEY)
+        raw = self.responses.pop(0)
+        return raw if isinstance(raw, httpx.Response) else completion(json.dumps(raw))
 
     def start(self, **kw):
         content = dict(question="只有 ready 才会 ack 吗？", ref=self.ref, max_calls=2)
@@ -139,7 +130,7 @@ class InvestigationAPI(unittest.TestCase):
         self.assertEqual([r["sites"] for r in record["check"]["rows"]], [[4], [8], []])
         self.assertEqual(
             [[a["line"] for a in f["anchors"]] for f in record["report"]["findings"]],
-            [[3, 4], [7, 8], [7]],
+            [[3, 4], [3, 7, 8], [3, 7]],
         )
         self.assertEqual(record["steps"][1]["tool"], "analyze_branches")
         self.assertEqual(self.cloud, [])
@@ -275,6 +266,25 @@ class InvestigationAPI(unittest.TestCase):
         self.assertIn(first, ("S1", "S3"))
         self.assertEqual(last, "S4")
 
+    def test_refusal_with_well_formed_action_never_enters_fallback(self):
+        os.environ["DEEPSEEK_API_KEY"] = KEY
+        payload = completion(json.dumps(choice())).json()
+        payload["choices"][0]["message"]["refusal"] = "hidden refusal"
+        self.responses = [httpx.Response(200, json=payload)]
+        started = self.start(model=MODEL)
+        self.control(started, "confirm")
+        state = self.wait("failed")
+        self.assertEqual(state["steps"], started["steps"])
+        self.assertNotIn("hidden refusal", json.dumps(state))
+        self.assertFalse(state.get("recoveries"))
+        self.assertEqual((len(self.cloud), state["calls"], state["tokens"]), (1, 1, 27))
+        self.assertGreater(state["prompt_bytes"], 0)
+        self.assertEqual(state["reserved_output"], self.cloud[0]["max_tokens"])
+        self.assertIsNone(state["preview"])
+        self.control(state, "resume")
+        self.assertIsNotNone(self.wait("preview")["preview"])
+        self.assertEqual(len(self.cloud), 1)
+
     def test_cloud_invalid_action_uses_local_read_without_extra_charge(self):
         os.environ["DEEPSEEK_API_KEY"] = KEY
         self.responses = [choice("unknown")]
@@ -408,6 +418,78 @@ class InvestigationAPI(unittest.TestCase):
             self.assertNotEqual(first["preview"], updated["preview"])
             self.assertEqual(updated["status"], "preview")
         self.assertEqual(self.cloud, [])
+
+    def test_local_alias_is_pinned_across_restart_and_restored_before_resume(self):
+        with patch.object(self.store.pool, "submit"):
+            run = self.start()
+        self.assertEqual(run["local_model"], "offline")
+        with patch.dict(os.environ, YANJI_CODE_MODEL="other"):
+            after = api.Investigations(self.store).get(self.pid, run["id"])
+            self.assertFalse(after["can_resume"])
+            self.assertIn("别名", after["resume_issue"])
+            self.control(after, "resume", 409)
+            self.assertEqual(self.get(), after)
+        with patch.object(
+            engine.Reader, "generate", side_effect=[choice(), report(f"{self.ref}:4")]
+        ):
+            self.assertTrue(self.get()["can_resume"])
+            self.control(after, "resume")
+            self.assertEqual(self.wait()["calls"], 2)
+        self.assertIn("offline", self.client.get(self.detail + "/report.md").text)
+
+    def test_alias_changes_before_dispatch_or_between_steps_do_not_reserve(self):
+        with patch.object(self.store.pool, "submit"):
+            run = self.start()
+        original = engine.Reader
+        state = api.Investigations(self.store).get(self.pid, run["id"])
+        self.assertEqual(state["status"], "paused")
+        reader = original()
+        reader.name = "changed-at-dispatch"
+        with (
+            patch.object(engine, "Reader", return_value=reader),
+            patch.object(reader, "generate") as generate,
+        ):
+            self.control(state, "resume")
+            failed = self.wait("failed")
+            generate.assert_not_called()
+        self.assertEqual(
+            (failed["calls"], failed["prompt_bytes"], failed["reserved_output"]), (0, 0, 0)
+        )
+
+        def rotate(*args):
+            os.environ["YANJI_CODE_MODEL"] = "other"
+            return choice()
+
+        with patch.object(original, "generate", side_effect=rotate) as dispatch:
+            self.control(failed, "resume")
+            state = self.wait("failed")
+            self.assertEqual(dispatch.call_count, 1)
+        self.assertEqual((state["calls"], len(state["steps"])), (1, 2))
+        self.assertFalse(state["can_resume"])
+        self.assertIn("别名", state["message"])
+
+    def test_legacy_run_never_relabels_old_calls(self):
+        with patch.object(engine.Reader, "generate", side_effect=engine.ModelError("offline")):
+            self.start(max_calls=3)
+            old = self.wait("failed")
+        with closing(self.store.db()) as db, db:
+            raw = api._load(db, self.pid, old["id"])
+            raw.pop("local_model")
+            api._save(db, raw, "paused")
+        state = self.get()
+        self.assertNotIn("local_model", state)
+        with (
+            patch.dict(os.environ, YANJI_CODE_MODEL="/fixture/private/model.gguf"),
+            patch.object(
+                engine.Reader, "generate", side_effect=[choice(), report(f"{self.ref}:4")]
+            ),
+        ):
+            self.control(state, "resume")
+            final = self.wait()
+        self.assertEqual(final["local_model_from"], 2)
+        md = self.client.get(self.detail + "/report.md").text
+        self.assertIn("早期别名未知", md)
+        self.assertNotIn("/fixture/private", md)
 
     def test_restart_before_and_after_reservation(self):
         os.environ["DEEPSEEK_API_KEY"] = KEY

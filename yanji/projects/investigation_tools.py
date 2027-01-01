@@ -251,17 +251,6 @@ class Toolbox:
                     break
         return out.finish(f"已追踪 {ref} 的上下游，涉及 {len(out.refs)} 个片段。")
 
-    def _condition_sites(self, ref, first):
-        # The branch parser gives the opening line of the parenthesized Java condition.
-        # Include continuation lines without treating parentheses in comments as code.
-        depth = 0
-        for n in range(first, self.src.parts[ref]["end"] + 1):
-            yield ref, n
-            code = self._code(ref, n)
-            depth += code.count("(") - code.count(")")
-            if depth <= 0:
-                break
-
     def _branches(self, ref):
         result = analyze_branches(self.data, ref, self._links(ref)["edges"])
         paths = result["paths"]
@@ -277,29 +266,37 @@ class Toolbox:
         )
         conditions = {}
         calls = defaultdict(set)
+        unbound = set()
         for path in paths:
             for check in path["checks"]:
-                key = check["line"], check["text"]
+                key = check["line"], check.get("end", check["line"]), check["text"]
                 if key not in conditions:
                     conditions[key] = f"C{len(conditions) + 1}"
             for step in path["steps"]:
                 for call in step["calls"]:
+                    if not call.get("target"):
+                        unbound.add(call["name"])
                     if self._citable(ref, call["line"]):
                         calls[call["name"]].add(call["line"])
-        repeated = {k: sorted(v) for k, v in calls.items() if len(v) > 1}
+        if unbound:
+            out.add("部分调用无法唯一绑定。仅凭同名不能判定为同一目标。")
+        repeated = {k: sorted(v) for k, v in calls.items() if len(v) > 1 and k not in unbound}
         for name, lines in repeated.items():
             out.add(
                 f"反例候选 · 同名调用 {name} 位于 " + "、".join(f"L{n}" for n in lines),
                 sites=[(ref, n) for n in lines],
             )
-        for (n, expression), key in conditions.items():
-            if not out.add(f"{key} L{n} {expression}", sites=list(self._condition_sites(ref, n))):
+        for (n, end, expression), key in conditions.items():
+            if not out.add(
+                f"{key} L{n} {expression}", sites=[(ref, row) for row in range(n, end + 1)]
+            ):
                 return out.finish(f"{ref} 条件过多，已省略路径。")
 
         shown = 0
         for i, path in enumerate(paths, 1):
             checks = [
-                conditions[c["line"], c["text"]] + ("=真" if c["value"] else "=假")
+                conditions[c["line"], c.get("end", c["line"]), c["text"]]
+                + ("=真" if c["value"] else "=假")
                 for c in path["checks"]
             ]
             steps, sites, targets = [], [], []
@@ -350,5 +347,9 @@ class Toolbox:
                 return []
             last = steps[-1] if steps else None
             exit_line = last["line"] if last and last["kind"] in ("return", "throw") else None
-            details.append(dict(checks=checks, calls=calls, exit=exit_line))
+            detail = dict(checks=checks, calls=calls, exit=exit_line)
+            unbound = {c["name"] for s in steps for c in s["calls"] if not c.get("target")}
+            if unbound:
+                detail["unbound"] = sorted(unbound)
+            details.append(detail)
         return details

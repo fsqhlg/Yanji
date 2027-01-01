@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 import httpx
 
-from yanji.projects import deepseek
 from yanji.projects.deepseek import (
     MODEL_IDS,
     DeepSeekError,
@@ -45,11 +44,23 @@ def completion(content, *, reason="stop", used_in=21, used_out=6):
     )
 
 
+def mock_provider(handler):
+    """Intercept the transport while keeping the real deadline and response checks."""
+    original = httpx.AsyncClient
+
+    def client(**kwargs):
+        assert kwargs["trust_env"] is False and kwargs["follow_redirects"] is False
+        assert kwargs["timeout"] is not None
+        kwargs["transport"] = httpx.MockTransport(handler)
+        return original(**kwargs)
+
+    return patch.object(httpx, "AsyncClient", side_effect=client)
+
+
 class DeepSeekTests(unittest.TestCase):
     def setUp(self):
         self.requests = []
         self.response = completion(json.dumps(ANSWER))
-        original = httpx.Client
 
         def handler(request):
             self.requests.append(request)
@@ -57,15 +68,7 @@ class DeepSeekTests(unittest.TestCase):
                 raise self.response
             return self.response
 
-        def client(**kwargs):
-            self.assertIs(kwargs["trust_env"], False)
-            self.assertIs(kwargs["follow_redirects"], False)
-            self.assertIsNotNone(kwargs["timeout"])
-            return original(transport=httpx.MockTransport(handler), **kwargs)
-
-        replacement = patch.object(deepseek.httpx, "Client", side_effect=client)
-        replacement.start()
-        self.addCleanup(replacement.stop)
+        self.enterContext(mock_provider(handler))
 
     def test_preview_matches_actual_request_and_excludes_key(self):
         for model in MODEL_IDS:
@@ -75,6 +78,9 @@ class DeepSeekTests(unittest.TestCase):
             request = self.requests[-1]
             self.assertEqual(str(request.url), "https://api.deepseek.com/chat/completions")
             self.assertEqual(request.method, "POST")
+            self.assertEqual(request.headers["accept-encoding"], "identity")
+            self.assertEqual(request.extensions["timeout"]["connect"], 10)
+            self.assertEqual(request.extensions["timeout"]["read"], 90)
             self.assertEqual(request.headers["authorization"], f"Bearer {KEY}")
             self.assertEqual(json.loads(request.content), preview)
             self.assertNotIn(KEY.encode(), request.content)

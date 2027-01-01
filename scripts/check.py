@@ -18,6 +18,7 @@ def digest():
     h = hashlib.sha256()
     files = [Path(name) for name in ["app.py", "smoke.py", "sources.json", "pyproject.toml"]]
     files.extend(Path().glob("requirements*.txt"))
+    files.extend(Path("docs").glob("*-cases.citylife.json"))
     for root in ("web", "yanji", "scripts", "tests"):
         files.extend(
             f

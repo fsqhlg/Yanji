@@ -172,8 +172,10 @@ export async function renderExplorer(
         ? +params[4]
         : paths.reduce((best, p, i) => (p.checks.length >= paths[best].checks.length ? i : best), 0);
     const questions = questionsFor(paths);
+    const uncertain = paths.some((p) => p.steps.some((s) => s.calls.some((c) => !c.target)));
     body.innerHTML = `<div class="panel routeHeader"><div class="pickers">${chooser(keys, base, 'branch', '选择 Java 方法')}</div><div class="actions">${entry(base, '看调用链', 'btn')}${btn('source', '看源码', 'code', base, 'btn')}${questions.length ? action('quiz', '', '开始自测 ' + ico('arrow'), 'btn primary') : ''}</div></div><div id="caseView"></div>
-     <div class="traceNotes"><p>按 if / else 和提前返回列出语法路径。整条条件视为一个选择，各条件能否同时成立仍需结合真实输入判断。默认调用正常返回，不模拟运行时异常或消息投递。</p></div>`;
+     <div class="traceNotes"><p>按 if / else 和提前返回列出语法路径。整条条件视为一个选择，各条件能否同时成立仍需结合真实输入判断。默认调用正常返回，不模拟运行时异常或消息投递。</p>
+       ${uncertain ? '<p>部分调用无法唯一确认目标或出现在条件中。保留原语句，这些方法不参与自测。</p>' : ''}</div>`;
     paintCase();
   }
   function pathMarker(p) {

@@ -363,7 +363,7 @@ function pathEvidence(w) {
   const symbol = esc(chunks[w.target].name) + '()';
   return `<div class="witness">
     <div class="spread wrap"><h3>${ico('git')}　核对限制条件</h3><small>${esc(chunks[w.ref].name)}() · ${w.sites.length} 处 ${symbol}</small></div>
-    <p>在可展开的 ${w.total} 条静态路径中，${w.instances.length} 条经过 ${symbol}。下面列出各条路径的最后一个判断。点击条件查看完整路径。</p>
+    <p>在可展开的 ${w.total} 条静态路径中，${w.instances.length} 条经过 ${symbol}。下方展示各路径的最后一个判断，可能发生在调用之后。点击查看完整路径。</p>
     ${w.instances
       .map(
         (hit) => `<div class="witnessRow">

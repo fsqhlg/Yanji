@@ -35,14 +35,24 @@ def _key():
     return os.getenv("DEEPSEEK_API_KEY", "").strip()
 
 
+def _local_issue(run, name):
+    if run["model"] != "local":
+        return ""
+    if not name:
+        return "未配置本机模型，请恢复原配置后刷新。"
+    if run.get("local_model") and name != run["local_model"]:
+        return "本机模型别名已变化。请恢复原别名后刷新，或另建调查。"
+    return ""
+
+
 def _prepare(run):
     """Use identical inputs and budget checks for preview, resume and dispatch."""
 
     def prepare_request(final):
         req = investigation.plan(dict(run, conclude=final))
         if run["model"] == "local":
-            if not os.getenv("YANJI_CODE_MODEL"):
-                raise engine.ModelError("未配置本地模型。")
+            if issue := _local_issue(run, os.getenv("YANJI_CODE_MODEL")):
+                raise engine.ModelError(issue)
             return req, None, len((engine.SYSTEM + req.prompt).encode("utf-8"))
         if (
             req.evidence is not None
@@ -93,6 +103,9 @@ def _view(run):
         run,
         cloud_ready=bool(_key()),
         can_resume=_resume(run),
+        resume_issue=_local_issue(run, os.getenv("YANJI_CODE_MODEL"))
+        if run["status"] in ("paused", "failed") and run["calls"] < run["max_calls"]
+        else "",
         steps=[{k: v for k, v in s.items() if k != "text"} for s in run["steps"]],
     )
 
@@ -198,7 +211,8 @@ class Investigations:
     def create(self, pid: str, req: Start):
         if req.model not in ("local", *deepseek.MODEL_IDS):
             raise HTTPException(422, "请选择支持的模型。")
-        if req.model == "local" and not os.getenv("YANJI_CODE_MODEL"):
+        alias = os.getenv("YANJI_CODE_MODEL")
+        if req.model == "local" and not alias:
             raise HTTPException(422, "未配置本地模型。")
         try:
             data = self.store.get(pid)
@@ -250,6 +264,7 @@ class Investigations:
             if not db.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone():
                 raise HTTPException(404, "项目已移除。")
             if req.model == "local":
+                run["local_model"] = alias
                 _slot(db)
             db.execute("INSERT INTO investigations VALUES(?,?,?,?)", (rid, pid, "", "{}"))
             _next(db, run)
@@ -262,7 +277,11 @@ class Investigations:
                 raise HTTPException(409, "调查进度已更新，请刷新记录。")
             if req.action == "pause" and run["status"] == "running":
                 _save(db, run, "pausing", "正在暂停，已发出的请求会先完成。")
-            elif req.action == "resume" and _resume(run):
+            elif req.action == "resume" and run["status"] in ("paused", "failed"):
+                if issue := _local_issue(run, os.getenv("YANJI_CODE_MODEL")):
+                    raise HTTPException(409, issue)
+                if not _resume(run):
+                    raise HTTPException(409, "当前进度不支持此操作。")
                 if run["model"] == "local":
                     _slot(db)
                 try:
@@ -292,6 +311,14 @@ class Investigations:
         req, payload, size = _prepare(run)
         if run["model"] == "local":
             reader = engine.Reader(single_attempt=True)
+            # Check the exact alias captured by this reader, including the gap
+            # between queuing and dispatch. Never charge a changed binding.
+            if issue := _local_issue(run, reader.name):
+                raise engine.ModelError(issue)
+            if not run.get("local_model"):
+                # Older records did not store the alias. Never relabel prior calls.
+                run["local_model"] = reader.name
+                run["local_model_from"] = run["calls"] + 1
         else:
             if not run["preview"] or payload != run["preview"]:
                 raise engine.ModelError("发送内容已变化，需重新预览。")

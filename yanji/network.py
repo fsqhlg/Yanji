@@ -98,11 +98,25 @@ def status_check(response):
         raise Unavailable(f"远程服务拒绝请求（{code}），未跟随跳转")
 
 
-async def _request_bytes(url, *, budget=16, transport=None, trust_env=True, **options):
+async def _request_bytes(
+    url,
+    *,
+    budget=16,
+    transport=None,
+    trust_env=True,
+    connect_timeout=None,
+    validate_status=status_check,
+    **options,
+):
     # HTTPX's own timeouts bound inactivity in each phase. The outer deadline
     # also spans incremental headers, body reads and the wait for end-of-stream.
     loop = asyncio.get_running_loop()
     deadline = loop.time() + budget
+    phases = (
+        budget
+        if connect_timeout is None
+        else httpx.Timeout(budget, connect=min(budget, connect_timeout))
+    )
 
     def check_time():
         # Buffered reads may complete without ever yielding to the timer.
@@ -113,14 +127,14 @@ async def _request_bytes(url, *, budget=16, transport=None, trust_env=True, **op
         async with (
             asyncio.timeout_at(deadline),
             httpx.AsyncClient(
-                timeout=budget, follow_redirects=False, transport=transport, trust_env=trust_env
+                timeout=phases, follow_redirects=False, transport=transport, trust_env=trust_env
             ) as client,
         ):
             check_time()
             method = "POST" if "json" in options else "GET"
             async with client.stream(method, url, **options) as response:
                 check_time()
-                status_check(response)
+                validate_status(response)
                 if response.headers.get("content-encoding", "identity").lower() not in (
                     "",
                     "identity",

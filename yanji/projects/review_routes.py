@@ -39,6 +39,16 @@ def markdown(data, run, review):
         located="原文可定位", conflict="发现冲突", review="建议复核", unverified="缺少直接证据"
     )
     verdicts = dict(confirmed="确认", unsure="存疑", corrected="纠正")
+    model = run["model"]
+    if model == "local":
+        alias = run.get("local_model")
+        if alias:
+            # Do not export filesystem paths accidentally used as aliases.
+            label = alias if re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", alias) else "别名已省略"
+            first = run.get("local_model_from", 1)
+            model += f" · {label}" + (f"（从第 {first} 次起，早期别名未知）" if first > 1 else "")
+        else:
+            model += "（历史别名未知）"
     lines = [
         "# 研迹 · 调查复核",
         "",
@@ -46,7 +56,7 @@ def markdown(data, run, review):
         "",
         f"- 仓库 {plain(data['repo'])}",
         f"- 提交 {plain(data['sha'])}",
-        f"- 模型 {plain(run['model'])}，调用 {run['calls']} 次，{run['tokens']} tokens",
+        f"- 模型 {plain(model)}，调用 {run['calls']} 次，{run['tokens']} tokens",
         "",
         "原文可定位仅说明引用与快照一致。模型回答和人工记录分别列出。",
     ]

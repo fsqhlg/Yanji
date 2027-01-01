@@ -53,7 +53,13 @@ def _statement(node):
         if item.type == "method_invocation":
             name = item.child_by_field_name("name")
             if name:
-                calls.append({"name": _text(name), "line": _line(name)})
+                calls.append(
+                    {
+                        "name": _text(name),
+                        "line": _line(name),
+                        "byte_column": name.start_point.column,
+                    }
+                )
         todo.extend(reversed(item.children))
     kind = {"return_statement": "return", "throw_statement": "throw"}.get(node.type, "statement")
     text = _text(node)
@@ -96,6 +102,8 @@ def _paths(block):
             for value, field in ((False, "alternative"), (True, "consequence")):
                 branch = node.child_by_field_name(field)
                 check = {"line": _line(condition), "text": expression, "value": value}
+                if condition.end_point.row + 1 > check["line"]:
+                    check["end"] = condition.end_point.row + 1
                 pending.append((([branch] if branch else []) + rest, checks + [check], steps))
         elif node.type in (
             "local_variable_declaration",
@@ -139,11 +147,14 @@ def analyze_branches(data, ref, edges):
     # Only ask about named project calls, and only when the targets differ
     # between paths. No assumption about what external dependencies do.
     names = {c["id"]: c["name"] for c in data["chunks"]}
-    sites = {
-        (e["line"], names[e["target"]]): e["target"]
-        for e in edges
-        if e["source"] == ref and e["kind"] == "call"
-    }
+    # Both passes parse the same UTF-8 snapshot. A line and spelling alone
+    # cannot distinguish e.g. if (ok) a.ack(); else b.ack().
+    sites = defaultdict(set)
+    for edge in edges:
+        if edge["source"] == ref and edge["kind"] == "call" and "byte_column" in edge:
+            key = edge["line"], edge["byte_column"], names[edge["target"]]
+            sites[key].add(edge["target"])
+
     # Avoid yes/no exercises about calls inside conditions or ambiguous
     # receivers. Short circuit evaluation could change their reachability.
     conditional = {
@@ -153,16 +164,16 @@ def analyze_branches(data, ref, edges):
         for name in re.findall(r"([A-Za-z_$]\w*)\s*\(", check["text"], re.ASCII)
     }
     resolved = defaultdict(set)
-    for path in paths:
-        for step in path["steps"]:
-            for call in step["calls"]:
-                resolved[call["name"]].add(sites.get((call["line"], call["name"])))
-    for path in paths:
-        for step in path["steps"]:
-            for call in step["calls"]:
-                target = sites.get((call["line"], call["name"]))
-                if target and call["name"] not in conditional and len(resolved[call["name"]]) == 1:
-                    call["target"] = target
+    calls = [c for path in paths for step in path["steps"] for c in step["calls"]]
+    for call in calls:
+        matches = sites.get((call["line"], call["byte_column"], call["name"]))
+        # Missing edges (including truncated traces) must prevent negative
+        # quiz answers about this method even if another occurrence resolves.
+        resolved[call["name"]].update(matches or {None})
+    for call in calls:
+        targets = resolved[call["name"]]
+        if call["name"] not in conditional and len(targets) == 1 and None not in targets:
+            call["target"] = next(iter(targets))
     return {"paths": paths, "reason": ""}
 
 

@@ -8,6 +8,9 @@ from collections import defaultdict
 
 import httpx
 
+from yanji.contracts import Transient, Unavailable, decode_object
+
+from . import responses
 from .indexing import Sources
 from .retrieval import retrieve
 
@@ -61,24 +64,26 @@ class Reader:
             "seed": 42,
         }
         try:
-            with httpx.Client(timeout=120, trust_env=False) as client:
-                for _ in range(1 if self.single_attempt else 2):
-                    key = os.getenv("YANJI_CODE_KEY")
-                    r = client.post(
+            for attempt in range(1 if self.single_attempt else 2):
+                self.calls += 1
+                try:
+                    raw = responses.post(
                         BASE + "/v1/chat/completions",
-                        json=payload,
-                        headers={"Authorization": "Bearer " + key} if key else {},
+                        payload,
+                        os.getenv("YANJI_CODE_KEY"),
+                        timeout=120,
                     )
-                    if self.single_attempt or r.status_code != 503:
-                        break
+                    break
+                except responses.StatusError as exc:
+                    if exc.code == 400:
+                        raise ModelError("本轮材料超出模型限制，请缩短问题后重试。") from None
+                    if self.single_attempt or exc.code != 503 or attempt:
+                        raise ModelError("本机模型暂时无法响应，请检查 8032 端口后重试。") from None
                     time.sleep(2)
-                if r.status_code == 400:
-                    raise ModelError("本轮材料超出模型限制，请缩短问题后重试。")
-                data = r.raise_for_status().json()
-            self.calls += 1
-            self.tokens += data["usage"]["total_tokens"]
-            choice = data["choices"][0]
-            if choice.get("finish_reason") == "length":
+            data = decode_object(raw)
+            self.tokens += responses.local_tokens(data.get("usage"), limit)
+            content = responses.completion(data, local=True)
+            if content is None:
                 if not self.single_attempt and limit < 1400:
                     return self.generate(
                         prompt + "\n重新压缩上次冗长回答。每个文本字段只写一句，不重复。",
@@ -86,10 +91,18 @@ class Reader:
                         1400,
                     )
                 raise ValueError("truncated")
-            return json.loads(choice["message"]["content"])
+            result = decode_object(content)
+            if not responses.matches(result, schema):
+                raise ValueError("invalid response fields")
+            json.dumps(result, ensure_ascii=False).encode("utf-8")
+            return result
+        except responses.Refused:
+            raise ModelError("模型拒绝本轮请求，已停止执行。") from None
+        except (Transient, Unavailable) as exc:
+            raise ModelError(str(exc)) from None
         except httpx.HTTPError as e:
             raise ModelError("本机模型暂时无法响应，请检查 8032 端口后重试。") from e
-        except (IndexError, ValueError, KeyError, TypeError) as e:
+        except (IndexError, ValueError, KeyError, TypeError, RecursionError) as e:
             raise ModelError("模型输出不完整，请缩小问题范围后重试。") from e
 
 

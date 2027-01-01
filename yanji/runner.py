@@ -179,13 +179,11 @@ class Runner:
             external = self.store.resolve_memories(s)
             metrics["eligible"] = len(external)
         if agent.network_call(s, p):
-            # Approval alone does not authorize a cancelled or superseded worker.
-            # Recheck the lease immediately before dispatch, not just at commit.
-            if not self.store.renew(s["id"], token) or not self.store.reserve_search(
-                s["id"], token
+            if (
+                not self.store.reserve_search(s["id"], token, expected)
+                or not p.get("approved")
+                or self.store.clock() >= p["expires"]
             ):
-                raise Unavailable("任务已停止或执行权已转移，本次检索未发出")
-            if not p.get("approved") or self.store.clock() >= p["expires"]:
                 request_permission(s, self.store.clock())
                 return event(
                     "approval", "授权已过期，请重新核对", tool=name, args=args, binding=expected
@@ -216,7 +214,7 @@ class Runner:
                 else:
                     info = self._act(s, metrics, token)
         except DispatchDeferred:
-            return True  # the reservation already checkpointed the wait and released the lease
+            return True  # The store already checkpointed the wait and released the lease
         except Rejected as exc:
             # A protocol error is a new observation, not a blind network retry.
             s = original

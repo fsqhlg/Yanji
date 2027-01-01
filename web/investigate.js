@@ -213,7 +213,7 @@ export async function renderInvestigation(
       ${conditions.length ? `<div class="row">${condition(conditions.at(-1))}</div>` : ''}
       ${
         conditions.length > 1
-          ? `<details data-pos="path-${i}"><summary>查看全部 ${conditions.length} 项前提 · 按顺序均需满足</summary>
+          ? `<details data-pos="path-${i}"><summary>查看全部 ${conditions.length} 项判断 · 调用之后的判断不属于调用前提</summary>
         ${conditions.map((c) => `<div class="row">${condition(c)}</div>`).join('')}</details>`
           : ''
       }
@@ -266,6 +266,9 @@ export async function renderInvestigation(
     if (item) item.status = x.status;
     showHistory();
     const local = x.model === 'local';
+    const binding = !local ? '' : x.local_model
+      ? ' · ' + nick(x.local_model) + (x.local_model_from > 1 ? '（从第 ' + x.local_model_from + ' 次起，早期别名未知）' : '')
+      : ' · 历史别名未知';
     const control =
       x.status === 'running'
         ? action('pause', '暂停调查', 'pause')
@@ -273,7 +276,7 @@ export async function renderInvestigation(
           ? action('resume', local ? '继续调查' : '恢复到请求预览', 'play', 'btn primary')
           : '';
     body.innerHTML = `<section class="panel entry">
-      <div class="spread"><div class="row">${status(x.status)}<small>${esc(modelName(x.model))} · ${esc(when(x.created))}</small></div>
+      <div class="spread"><div class="row">${status(x.status)}<small>${esc(modelName(x.model) + binding)} · ${esc(when(x.created))}</small></div>
       ${pending(x.status) ? '' : action('delete', '删除记录', 'trash', 'small danger')}</div>
       <h2>${esc(x.question)}</h2>
       <div class="invStats">
@@ -287,6 +290,8 @@ export async function renderInvestigation(
       ${(x.recoveries || []).map(r => '<p class="small">第 ' + esc(r.call) + ' 次调用 · ' + esc(r.reason) + esc(r.action) + '</p>').join('')}
       ${x.message ? `<p class="${x.status === 'failed' ? 'danger' : 'small'}">${esc(x.message)}</p>` : ''}
       <div class="formrow">${hasRef(x.ref) ? btn('source', '起点 · ' + name(x.ref), 'code', x.ref, 'ref') : '<small>从问题搜索开始</small>'}
+      ${x.resume_issue && x.resume_issue !== x.message ? `<p class="danger">${esc(x.resume_issue)}</p>` : ''}
+      ${local && x.can_resume && !x.local_model ? '<p class="small">旧记录没有保存别名。继续后将从下一次请求开始记录当前本机模型。</p>' : ''}
       ${control}</div>
 
       ${x.report ? `<div class="rvHeadline"></div>` : ''}

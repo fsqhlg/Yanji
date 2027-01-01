@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .agent import network_call, observe
-from .contracts import APPROVAL_TTL, Study, compact, fingerprint, initial, memory_id
+from .contracts import APPROVAL_TTL, Study, Unavailable, compact, fingerprint, initial, memory_id
 from .retrieval import add_candidates, excerpt
 from .skills import skill
 from .windows import note_chunks
@@ -21,10 +21,6 @@ MEMORY_TTL = 30 * 86400
 
 class DispatchDeferred(Exception):
     """The lease was released and a future dispatch time committed instead."""
-
-
-class ModelDeferred(DispatchDeferred):
-    pass
 
 
 class Conflict(Exception):
@@ -294,33 +290,58 @@ class Store:
             (job, token, self.clock()),
         ).fetchone()
 
+    def _throttle(self, db, s, provider, *, leased):
+        """Defer under the write lock. An unsent request never consumes an attempt."""
+        ready = db.execute("SELECT ready FROM limits WHERE provider=?", (provider,)).fetchone()
+        if not ready or ready[0] <= self.clock():
+            return False
+        if leased:
+            db.execute("UPDATE runs SET attempts=attempts-1 WHERE id=?", (s["id"],))
+        if s["status"] == "pausing":
+            s["status"] = "paused"
+        s["due"] = ready[0]
+        is_search = s["phase"] == "act"
+        label = "数据源" if is_search else "模型服务"
+        info = event("throttle", f"等待{label}允许下一次请求", phase=s["phase"], ready=s["due"])
+        if is_search:
+            info["tool"] = "search"
+        self._write(db, s, info, keep_attempts=True)
+        return True
+
     def reserve_model(self, job, token, estimate):
         # Record the uncertain cost before dispatch, without holding a transaction during HTTP.
         with self.connection(write=True) as db:
             row = self._leased_row(db, job, token)
             if not row:
                 return False
-            # Another worker can receive Retry-After while this one builds context.
-            # Check in the reservation transaction, only for actual provider calls.
             s = row_state(row)
-            ready = db.execute(
-                "SELECT ready FROM limits WHERE provider=?", ("model:" + s["model_id"],)
-            ).fetchone()
-            if not ready or ready[0] <= self.clock():
+            if not self._throttle(db, s, "model:" + s["model_id"], leased=True):
                 db.execute("INSERT INTO reservations VALUES(?,?,?)", (job, token, estimate))
                 return True
-            if s["status"] == "pausing":
-                s["status"] = "paused"
-            s["due"] = ready[0]
-            db.execute("UPDATE runs SET attempts=attempts-1 WHERE id=?", (job,))
-            self._write(
-                db,
-                s,
-                event("throttle", "等待模型服务允许下一次请求", phase="decide", ready=s["due"]),
-                keep_attempts=True,
-            )
         # Raise outside the transaction so the wait, pause and attempt refund survive.
-        raise ModelDeferred
+        raise DispatchDeferred
+
+    def reserve_search(self, job, token, binding):
+        """Recheck authority and the provider slot together immediately before dispatch."""
+        with self.connection(write=True) as db:
+            row = self._leased_row(db, job, token)
+            if not row:
+                raise Unavailable("任务已停止或执行权已转移，本次检索未发出")
+            s = row_state(row)
+            p = s["pending"]
+            if not p or not network_call(s, p) or p["binding"] != binding:
+                raise Unavailable("检索参数已变化，本次检索未发出")
+            now = self.clock()
+            if not p.get("approved") or p["expires"] <= now:
+                return False
+            if not self._throttle(db, s, s["source"], leased=True):
+                if s["source"] == "arxiv":
+                    db.execute("INSERT OR REPLACE INTO limits VALUES('arxiv',?)", (now + 3.2,))
+                db.execute(
+                    "UPDATE runs SET lease_until=? WHERE id=?", (now + self.lease_seconds, job)
+                )
+                return True
+        raise DispatchDeferred
 
     @staticmethod
     def _uncertain(db, s):
@@ -432,20 +453,9 @@ class Store:
                 return None
             p = s["pending"]
             if p and network_call(s, p) and p.get("approved") and p["expires"] > now:
-                # Admission precedes the lease. Waiting for a provider slot must not reset
-                # the attempt counter or consume one of the three actual calls.
-                provider = s["source"]
-                ready = db.execute(
-                    "SELECT ready FROM limits WHERE provider=?", (provider,)
-                ).fetchone()
-                if ready and ready[0] > now:
-                    s["due"] = ready[0]
-                    self._write(
-                        db,
-                        s,
-                        event("throttle", "等待数据源允许下一次请求", tool="search"),
-                        keep_attempts=True,
-                    )
+                # Avoid a lease for an already known delay. Another worker may receive
+                # a longer Retry-After before dispatch, so reserve_search checks again.
+                if self._throttle(db, s, s["source"], leased=False):
                     return None
             token = secrets.token_hex(16)
             db.execute(
@@ -454,43 +464,17 @@ class Store:
             )
             return s, token, row["attempts"] + 1
 
-    def reserve_search(self, job, token):
-        """Recheck the provider in the last transaction before dispatch."""
-        with self.connection(write=True) as db:
-            row = self._leased_row(db, job, token)
-            if not row:
-                return False
-            s = row_state(row)
-            now = self.clock()
-            # Invalid or expired permissions go straight to the runner's
-            # approval challenge. They must not consume a slot or wait.
-            if not s["pending"].get("approved") or now >= s["pending"]["expires"]:
-                return True
-            provider = s["source"]
-            limit = db.execute("SELECT ready FROM limits WHERE provider=?", (provider,)).fetchone()
-            if not limit or limit[0] <= now:
-                if provider == "arxiv" and s["pending"]["expires"] > now:
-                    db.execute("INSERT OR REPLACE INTO limits VALUES(?,?)", (provider, now + 3.2))
-                return True
-            if s["status"] == "pausing":
-                s["status"] = "paused"
-            s["due"] = limit[0]
-            db.execute("UPDATE runs SET attempts=attempts-1 WHERE id=?", (job,))
-            self._write(
-                db,
-                s,
-                event("throttle", "等待数据源允许下一次请求", tool="search"),
-                keep_attempts=True,
-            )
-        raise DispatchDeferred
-
     def commit(self, s, token, info, *, retry=False):
         with self.connection(write=True) as db:
-            # A late response can only extend the provider deadline. It must
-            # never revive a removed run or commit any stale job-local state.
+            # The provider's wait applies to every job, including when this caller
+            # lost its lease. A late response may ONLY extend this deadline. All job
+            # effects below remain fenced, including receipts, charges and approvals.
             pending = s["pending"]
             search = pending and network_call(s, pending)
-            if info.get("not_before") and (search or info.get("phase") == "decide"):
+            if info.get("not_before") and (
+                (search and info.get("transport") in {"HTTPS", "MCP"})
+                or (info.get("phase") == "decide" and "usage" in info)
+            ):
                 provider = s["source"] if search else "model:" + s["model_id"]
                 db.execute(
                     """INSERT INTO limits VALUES(?,?) ON CONFLICT(provider)
