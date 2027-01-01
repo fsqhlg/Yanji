@@ -119,3 +119,169 @@ class HybridTest(unittest.TestCase):
         req = investigation.plan(run)
         self.assertNotIn("invented", req.prompt)
         self.assertIn("finally:", req.prompt)
+
+    def test_conversion_wrapper_for_local_helper(self):
+        data = indexing.analyze(
+            "demo/core",
+            SHA,
+            archive(
+                {
+                    "Bag.java": """
+class Bag {
+    Entry onlyItem() {
+        if (count != 1) throw new RuntimeException();
+        return first;
+    }
+    String asText() {
+        return onlyItem().asText();
+    }
+    long asLong() {
+        return onlyItem().asLong();
+    }
+}
+"""
+                }
+            ),
+        )
+        box = Toolbox(data)
+        ids = {p["name"]: r for r, p in box.src.parts.items()}
+        reads = hybrid.read_selected(box, [ids["onlyItem"]], "转成字符串时有何限制？")
+        self.assertIn(ids["asText"], [s["arg"] for s in reads])
+        self.assertNotIn(ids["asLong"], [s["arg"] for s in reads])
+
+    def test_joint_caller_not_comment_or_literal(self):
+        data = indexing.analyze(
+            "demo/core",
+            SHA,
+            archive(
+                {
+                    "ops.ts": "function undo() { reset() }\nfunction commit() { save() }\n",
+                    "entry.ts": """
+class Worker {
+    work = () => {
+        try { commit() } finally { undo() }
+    }
+    unrelated() {
+        // commit()
+        print("undo()")
+    }
+}
+""",
+                }
+            ),
+        )
+        box = Toolbox(data)
+        ids = {p["name"]: r for r, p in box.src.parts.items()}
+        results = hybrid.related(box, [ids["undo"], ids["commit"]], "异常清理")
+        self.assertEqual(results, [ids["work"]])
+
+    def test_short_guarded_wrapper_of_method(self):
+        code = """
+class Cache:
+    def search(self, key):
+        return self.entries.get(key)
+
+    def require(self, key):
+        result = self.search(key)
+        if result is None:
+            result = self.create(key)
+        return result
+"""
+        box = Toolbox(indexing.analyze("demo/core", SHA, archive({"cache.py": code})))
+        ids = {p["name"]: r for r, p in box.src.parts.items()}
+        self.assertEqual(
+            hybrid.related(box, [ids["search"]], "查找未命中时的行为"), [ids["require"]]
+        )
+
+    def test_qualified_delegation_with_same_name(self):
+        data = indexing.analyze(
+            "demo/core",
+            SHA,
+            archive(
+                {
+                    "app.js": "class Pool {\n  visit(fn) {\n    core.visit(this.list, fn);\n  }\n}",
+                    "core.js": "function visit(list, fn) {\n  for (const v of list) fn(v);\n}",
+                    "other.js": "function visit(list, fn) {\n  fn(list);\n}",
+                }
+            ),
+        )
+        box = Toolbox(data)
+        ids = {box.src.filename(r): r for r in box.src.parts if box.src.parts[r]["fn"]}
+        self.assertEqual(hybrid.related(box, [ids["app.js"]], "遍历"), [ids["core.js"]])
+
+    def test_predicate_fields_not_crowded_out_by_helper_names(self):
+        code = (
+            "function publish(obj) {\n"
+            + "".join(f"    prepareOperation{i}(obj);\n" for i in range(18))
+            + "    if (obj.hasConflict) abort();\n}\n"
+        )
+        box = Toolbox(indexing.analyze("demo/core", SHA, archive({"publish.ts": code})))
+        with patch.dict(os.environ, YANJI_EMBEDDINGS=""):
+            menu = hybrid.lookup(box, "发布冲突", dict(symbols=["publish"], terms=["conflict"]))
+        self.assertIn("hasConflict", menu["text"])
+
+    def test_dynamic_result_does_not_bind_an_unrelated_override(self):
+        code = """
+class Batch {
+    String toText() { return firstItem().toText(); }
+    Entry firstItem() { return entries[0]; }
+}
+class Other {
+    String toText() { throw new RuntimeException(); }
+}
+"""
+        box = Toolbox(indexing.analyze("demo/core", SHA, archive({"batch.java": code})))
+        first, helper, other = [r for r, p in box.src.parts.items() if p["fn"]]
+        refs = [first, other]
+        self.assertEqual(hybrid.focus_refs(box, refs, "如何转换为字符串？", refs), [first, helper])
+        self.assertEqual(hybrid.focus_refs(box, refs, "不同类型怎样取字符串？", refs), refs)
+
+    def test_exception_path_survives_reranker_omission(self):
+        code = """
+function notify() { onDone() }
+function apply(change) {
+  if (change.expired) {
+    release()
+    failNow()
+  }
+}
+function failNow() { throw new Error() }
+"""
+        box = Toolbox(indexing.analyze("demo/core", SHA, archive({"tasks.ts": code})))
+        first, guard, _ = [r for r, p in box.src.parts.items() if p["fn"]]
+        menu = list(box.src.parts)
+        self.assertEqual(
+            hybrid.focus_refs(box, [first], "过期后报错之前做什么？", menu), [first, guard]
+        )
+        self.assertEqual(hybrid.focus_refs(box, [], "发生异常", menu), [])
+
+    def test_default_resolution_prefers_local_declaration(self):
+        code = """
+class Writer:
+    def save(self, copies=2):
+        self.send(copies)
+    def send(self, copies):
+        dispatch(copies)
+def app():
+    Writer().save(3)
+"""
+        box = Toolbox(indexing.analyze("demo/core", SHA, archive({"output.py": code})))
+        save, send, app = [r for r, p in box.src.parts.items() if p["fn"]]
+        self.assertEqual(
+            hybrid.focus_refs(box, [app, save, send], "默认份数", [save, send, app]), [save, send]
+        )
+
+    def test_context_protocol_follows_only_the_matching_owner(self):
+        code = """
+class Worker:
+    def __enter__(self):
+        self.count += 1
+    def __exit__(self, *args):
+        self.count -= 1
+class Other:
+    def __enter__(self):
+        self.count += 2
+"""
+        box = Toolbox(indexing.analyze("demo/core", SHA, archive({"worker.py": code})))
+        enter, leave, other = [r for r, p in box.src.parts.items() if p["fn"]]
+        self.assertEqual(hybrid.related(box, [leave], "嵌套退出"), [enter])

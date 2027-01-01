@@ -5,7 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from . import retrieval
-from .indexing import DECL, parser_for, words
+from .indexing import declaration_name, parser_for, words
 from .investigation_tools import MAX_LINE, Toolbox
 
 # Intent families. These are programming concepts, never repository or benchmark ids.
@@ -107,6 +107,7 @@ STOP = {
     "or",
     "in",
 }
+DEFAULT_PARAMETER = re.compile(r"^(?:async\s+)?def\s+\w+\s*\([^)]*(?<![=!<>])=(?!=)")
 CONTROL = re.compile(
     r"^(?:}\s*)?(?:if|elif|else|try|finally|except|catch|for|while|return|raise|throw|switch|case|break|continue|default|with|match)\b"
 )
@@ -141,7 +142,7 @@ def declarations(file, parser):
             and name
         ):
             owner = name.text.decode("utf8", "ignore")[:100]
-        if node.type in DECL and name:
+        if declaration_name(node) is not None:
             start = (
                 node.parent if node.parent and node.parent.type == "decorated_definition" else node
             )
@@ -194,6 +195,8 @@ def index(src):
             penalty *= 0.23
         if re.search(r"raise NotImplementedError|@abstractmethod", body):
             penalty *= 0.12
+        if file.get("lang") == "Python" and re.search(r"(?m)^\s*@(?:\w+\.)?overload\b", body):
+            penalty *= 0.1
         if not member and file.get("lang") in {"Java", "Python", "TypeScript", "JavaScript"}:
             penalty *= 0.45
         units[ref] = Unit(
@@ -308,24 +311,38 @@ def lines(box, ref, q, cap):
     for n in box._numbers(ref):
         raw = box._raw(ref, n)
         code = box._code(ref, n)
+        # A parameter default is executable evidence even when the signature
+        # itself would normally be filtered out as declaration boilerplate.
+        default = bool(DEFAULT_PARAMETER.match(code))
+        predicate = bool(re.match(r"^(?:(?:and|or)\b|&&|\|\|)", code))
+        callback = bool(re.match(r"^(?:async\s+)?function\s+\w+\s*\(", code))
         if (
             not code
             or len(raw) > MAX_LINE
+            or (box.src.parts[ref]["file"], n) in box._log_lines
             or not (
-                box._citable(ref, n)
+                default
+                or predicate
+                or callback
+                or box._citable(ref, n)
                 or CONTROL.match(code)
                 or (code == "}" and cap >= 16)
                 or (
                     cap >= 16
                     and re.search(r"\w+\s*(?:\(|=|\+=|-=)", code)
                     and not code.startswith(("@", "def ", "class "))
-                    and (box.src.parts[ref]["file"], n) not in box._log_lines
                 )
             )
         ):
             continue
         row = tokens(raw)
         weight = 3 * len(row & terms) + sum(bool(row & g) for g in concepts)
+        if default or predicate or callback:
+            weight += 7
+        if re.match(r"^(?:[\w$]+\.)*[\w$]+\s*\(", code) and not CONTROL.match(code):
+            # Standalone guard calls often precede an assignment without sharing
+            # any of its identifiers. Keep repeated sites in source order.
+            weight += 5
         if CONTROL.match(code):
             weight += 3
         if re.match(r"^(?:}\s*)?(?:try|finally|catch|except)\b", code):
@@ -362,6 +379,7 @@ def initial(data, q):
         return [], False
     units = index(src)
     first = hits[0][1]
+    explicit = {x.lower() for x in ID.findall(q)}
     main = units[refs[0]]
     exact = tokens(q) & (main.names | main.scope)
     strong = main.member and main.penalty >= 0.8 and (first >= 18 or bool(exact))
@@ -383,6 +401,8 @@ def initial(data, q):
             for s in reads
         )
         cap = (20, 17, 14, 10, 6)[len(reads)]
+        if unit.member and p["name"].lower() in explicit:
+            cap = max(cap, 48 if not reads else 28)
         if len(reads) < 4 and len(box._numbers(r)) <= 30:
             cap = max(cap, 22)
         chosen = lines(box, r, q, max(cap, 16) if connected else cap)
@@ -454,21 +474,22 @@ def initial(data, q):
         anchors=[],
         summary=f"命中 {len(refs)} 段，已保留 {len(reads)} 段实现。{reason}。",
     )
-    # A branch at the call site cannot establish what a boolean argument means.
+    # A branch at the call site cannot establish what a predicate or flag means.
     from .hybrid import read_selected, related
 
     origins = [s["arg"] for s in reads]
     missing = [
         r
-        for r in related(src, origins, q)
+        for r in related(box, origins, q)
         if r not in origins
         and (
             r in refs
             or any(
-                re.search(r"\b" + re.escape(src.parts[r]["name"]) + r"\s*\(", row)
-                and re.search(r"\b(?:true|false|True|False)\b", row)
+                re.search(r"\b(?:if|elif|while|true|false|True|False)\b", row)
+                and re.search(r"\b" + re.escape(src.parts[r]["name"]) + r"\s*\(", row)
                 for origin in origins[:2]
-                for row in src.body(origin).splitlines()
+                for n in box._numbers(origin)
+                for row in [box._code(origin, n)]
             )
         )
     ]
@@ -508,13 +529,20 @@ def compact(start, steps, evidence, retry):
         "仅回答所问要点，不添加运行时事务行为等未经证实的推断。片段可能不连续。结合判断与返回值回答，区分边界和执行顺序。缺少证据时说明不确定。"
         "answer 直接覆盖问题中的各个要点。findings 每项用一句话，citations 只填支持这句话的 E 编号，"
         "分别引用问题涉及的关键判断、操作与返回值。不要把编号写进正文。limitations 说明一项限制。"
-        "按片段内的源码顺序核对写入先后，不推测未显示的逻辑。"
+        "遇到委托调用，结合外层入口和内层谓词逐项核对。默认值以实际实现的参数声明为准。"
+        "顺序问题按执行路径分别检查每次调用所在位置，区分正常回调、异常回调和清理块。"
         "直接陈述条件和结果，不要以孤立的是、否、会、不会开头。保持首句和后文一致。"
         "只返回单个 JSON 对象。\n"
     )
     if retry:
         prompt += "请重新核对取反和分支条件。每项仅选择一到两个实际存在的 E 编号，最多三项。\n"
-    return prompt + "\n".join(chunks), selected
+    focus = (
+        "\n逐项回答原问题，答完即止。只描述所问操作及直接依据，省略无关子类、其他入口和后续阶段。"
+        "区分调用前已写入的值与被调用方的后备值，说明赋值右侧的实际来源。"
+        "不要把同名实现的行为类推到所有类型。异常未被捕获时，清理结束仍传播异常。"
+        "每条 finding 最多引用 3 个编号，按问题拆分，避免列出无关事实。"
+    )
+    return prompt + "\n".join(chunks) + focus, selected
 
 
 def contradictory_lead(output):

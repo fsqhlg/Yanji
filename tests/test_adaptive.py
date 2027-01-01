@@ -92,3 +92,66 @@ class Ranking(unittest.TestCase):
         )
         self.assertIn("            break", req.prompt)
         self.assertRegex(req.prompt, r"E[0-9] {6}return items")
+
+    def test_defaults_and_multiline_predicates_from_real_implementation(self):
+        data = project("""
+class Directory:
+    @typing.overload
+    def resolve(self, key: str, cache: bool = ...) -> str: ...
+
+    def resolve(self, key, cache=True):
+        if not self._allowed(key):
+            return None
+        return self.entries[key]
+
+    def _allowed(self, key):
+        return (
+            self.entries is not None
+            and key in self.entries
+            and self.entries[key] is not BLOCKED
+        )
+""")
+        steps, _ = adaptive.initial(data, "Directory.resolve 的默认参数与拒绝条件是什么？")
+        self.assertIn("cache=True", steps[1]["text"])
+        self.assertIn("and self.entries[key] is not BLOCKED", "\n".join(s["text"] for s in steps))
+        self.assertNotIn("@typing.overload", steps[1]["text"])
+
+    def test_repeated_checks_before_writes_and_inside_callback(self):
+        code = (
+            "function submit(job) {\n  check(job);\n"
+            + "  job.part = next(job);\n" * 23
+            + "  return run(job).then(function done(result) {\n"
+            + "    check(job);\n    return store(result);\n  });\n}\n"
+        )
+        data = indexing.analyze("demo/app", SHA, archive({"queue.js": code}))
+        steps, _ = adaptive.initial(data, "submit 中 job 检查和写入的顺序？")
+        req = investigation.plan(
+            dict(
+                route="direct", steps=steps, question="submit", calls=0, max_calls=4, conclude=True
+            )
+        )
+        self.assertEqual(req.prompt.count("check(job);"), 2)
+        self.assertLess(req.prompt.rindex("check(job);"), req.prompt.index("store(result)"))
+
+    def test_function_values_keep_class_and_continuation(self):
+        data = indexing.analyze(
+            "demo/app",
+            SHA,
+            archive(
+                {
+                    "services.ts": "class Service {\n  launch: Action = (arg) => {\n"
+                    + "    notify(arg)\n" * 58
+                    + "    return arg\n  }\n  count = 1\n}\n",
+                    "jobs.js": "const start = () => send();\nclass Pool {\n  stop = () => close();\n}\n",
+                }
+            ),
+        )
+        src = indexing.Sources(data)
+        units = adaptive.index(src)
+        self.assertEqual(
+            {p["name"] for p in src.parts.values() if p["fn"]}, {"launch", "start", "stop"}
+        )
+        refs = [k for k, v in src.parts.items() if v["name"] == "launch"]
+        self.assertEqual(len(refs), 2)
+        self.assertEqual({(units[r].owner, units[r].method_start) for r in refs}, {("Service", 2)})
+        self.assertTrue(all(units[r].member for r in refs))

@@ -131,6 +131,23 @@ def parser_for(lang):
         return None
 
 
+def declaration_name(node):
+    """Recognize named JS/TS function values as well as conventional declarations."""
+    if node.type in DECL:
+        return node.child_by_field_name("name")
+    if node.type in {"public_field_definition", "field_definition", "variable_declarator"}:
+        value = node.child_by_field_name("value")
+        if value and value.type in {"arrow_function", "function_expression", "generator_function"}:
+            name = node.child_by_field_name("name") or node.child_by_field_name("property")
+            if name and name.type in {
+                "identifier",
+                "property_identifier",
+                "private_property_identifier",
+            }:
+                return name
+    return None
+
+
 def sections(lines, parser, stem):
     """Use real declaration spans, retaining class fields, annotations and other gaps."""
     named = []
@@ -139,7 +156,7 @@ def sections(lines, parser, stem):
         stack = [root]
         while stack:
             n = stack.pop()
-            if n.type in DECL and (name := n.child_by_field_name("name")) is not None:
+            if (name := declaration_name(n)) is not None:
                 if n.type == "method_declaration" and not n.child_by_field_name("body"):
                     continue
                 a = n.start_point.row
