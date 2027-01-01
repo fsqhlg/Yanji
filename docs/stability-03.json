@@ -1,0 +1,93 @@
+{
+  "protocol_sha256": "d4a7ea1488bb777b2abf1b115674877651cb1573f8b711afedb1fdf5fc4cc71d",
+  "final_commit": "f06cdd7e029e44cdb402032071afa974ef29d0ce",
+  "versions": [
+    {
+      "freeze_sha256": "e1ff01c465486c88765b1146b6825bac765c8e765f5d80c7ad6559c7fd574d81",
+      "cases": {
+        "H01": [{"grade":"P","cited":[1,2,3,4],"calls":3,"tokens":5308,"seconds":6.531},{"grade":"P","cited":[1,2,3,4],"calls":3,"tokens":4708,"seconds":5.875},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5392,"seconds":6.516}],
+        "H02": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5035,"seconds":6.25},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5280,"seconds":5.89},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5201,"seconds":5.906}],
+        "H03": [{"grade":"A","cited":[1,2],"calls":3,"tokens":4640,"seconds":5.61},{"grade":"A","cited":[1,2],"calls":3,"tokens":4349,"seconds":5.25},{"grade":"A","cited":[1,2],"calls":3,"tokens":4517,"seconds":5.969}],
+        "H04": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4397,"seconds":5.156},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4354,"seconds":5.703},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4383,"seconds":6.093}],
+        "H05": [{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1517,"seconds":2.234},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1560,"seconds":2.531},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1533,"seconds":2.844}],
+        "H06": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5269,"seconds":5.531},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5244,"seconds":5.172},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5671,"seconds":5.016}],
+        "H07": [{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":3688,"seconds":6.797},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":3728,"seconds":6.985},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":3723,"seconds":6.938}],
+        "H08": [{"grade":"P","cited":[1,2],"calls":3,"tokens":4189,"seconds":5.969},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4447,"seconds":6.39},{"grade":"A","cited":[1,3,4],"calls":4,"tokens":5684,"seconds":8.531}],
+        "H09": [{"grade":"A","cited":[1,2,3,4],"calls":4,"tokens":7593,"seconds":8.359},{"grade":"X","cited":[1,2,4],"calls":4,"tokens":8049,"seconds":7.641},{"grade":"X","cited":[1,2,3,4],"calls":4,"tokens":7841,"seconds":7.375}],
+        "H10": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":3994,"seconds":5.141},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4009,"seconds":5.75},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":3714,"seconds":5.875}],
+        "H11": [{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1811,"seconds":2.563},{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1843,"seconds":2.328},{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1807,"seconds":2.938}],
+        "H12": [{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4857,"seconds":2.719},{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4510,"seconds":2.812},{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4855,"seconds":2.859}],
+        "H13": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4283,"seconds":6.64},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4132,"seconds":5.953},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4254,"seconds":6.891}],
+        "H14": [{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":4640,"seconds":5.813},{"grade":"X","cited":[1,2,3,4,5],"calls":3,"tokens":4605,"seconds":6.328},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":4665,"seconds":6.188}],
+        "H15": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4936,"seconds":5.906},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5588,"seconds":5.797},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4822,"seconds":5.484}],
+        "H16": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5015,"seconds":6.485},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5741,"seconds":6.89},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5655,"seconds":5.906}],
+        "H17": [{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":1949,"seconds":2.157},{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":2013,"seconds":2.782},{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":2005,"seconds":3.704}],
+        "H18": [{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1902,"seconds":2.328},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1935,"seconds":2.265},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1917,"seconds":2.89}],
+        "H19": [{"grade":"A","cited":[1,2,4,5],"calls":3,"tokens":5161,"seconds":5.875},{"grade":"P","cited":[1,2,4,5],"calls":3,"tokens":5338,"seconds":5.094},{"grade":"P","cited":[1,2,3,4,5],"calls":3,"tokens":5197,"seconds":5.688}],
+        "H20": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5441,"seconds":5.703},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5703,"seconds":5.656},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5748,"seconds":5.844}],
+        "H21": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5015,"seconds":5.937},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4875,"seconds":5.093},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4872,"seconds":5.922}],
+        "H22": [{"grade":"N","cited":[],"calls":3,"tokens":5587,"seconds":5.313},{"grade":"X","cited":[],"calls":3,"tokens":5711,"seconds":5.234},{"grade":"X","cited":[],"calls":3,"tokens":5638,"seconds":4.265}],
+        "H23": [{"grade":"A","cited":[1,2],"calls":1,"tokens":1548,"seconds":2.265},{"grade":"A","cited":[1,2],"calls":1,"tokens":1596,"seconds":2.172},{"grade":"A","cited":[1,2],"calls":1,"tokens":1546,"seconds":2.61}],
+        "H24": [{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3349,"seconds":3.516},{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3246,"seconds":4.36},{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3313,"seconds":4.953}]
+      }
+    },
+    {
+      "freeze_sha256": "177ea2ce7d05a69c73bacc494661c3488b839e72b4b09290db02f1854a9b7162",
+      "cases": {
+        "H01": [{"grade":"P","cited":[1,2,3,4],"calls":3,"tokens":4985,"seconds":6.75},{"grade":"P","cited":[1,2,4],"calls":3,"tokens":5044,"seconds":7.094},{"grade":"P","cited":[1],"calls":3,"tokens":5880,"seconds":6.765}],
+        "H02": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5233,"seconds":6.578},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5085,"seconds":6.391},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5509,"seconds":6.531}],
+        "H03": [{"grade":"A","cited":[1,2],"calls":3,"tokens":4395,"seconds":7.594},{"grade":"A","cited":[1,2],"calls":3,"tokens":4412,"seconds":6.609},{"grade":"A","cited":[1,2],"calls":3,"tokens":4394,"seconds":6.188}],
+        "H04": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4638,"seconds":7.047},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4370,"seconds":5.75},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4622,"seconds":7.015}],
+        "H05": [{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1590,"seconds":2.75},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1619,"seconds":2.734},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1621,"seconds":3.094}],
+        "H06": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5332,"seconds":5.406},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5313,"seconds":5.281},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5299,"seconds":5.64}],
+        "H07": [{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":3728,"seconds":6.703},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":3915,"seconds":7.437},{"grade":"A","cited":[2,3,4,5],"calls":3,"tokens":3957,"seconds":6.672}],
+        "H08": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4364,"seconds":5.485},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4639,"seconds":6.516},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4139,"seconds":6.859}],
+        "H09": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5042,"seconds":7.047},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5284,"seconds":6.641},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5066,"seconds":6.516}],
+        "H10": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":3797,"seconds":5.89},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":3858,"seconds":5.422},{"grade":"P","cited":[1,2],"calls":3,"tokens":4796,"seconds":7.187}],
+        "H11": [{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1966,"seconds":3.25},{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1923,"seconds":2.906},{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1933,"seconds":3.047}],
+        "H12": [{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4930,"seconds":5.14},{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4951,"seconds":4.188},{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4950,"seconds":3.937}],
+        "H13": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4444,"seconds":6.703},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4457,"seconds":6.875},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4303,"seconds":6.765}],
+        "H14": [{"grade":"A","cited":[1,2,4,5],"calls":3,"tokens":5326,"seconds":6.984},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":5266,"seconds":6.984},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":5286,"seconds":7.141}],
+        "H15": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5052,"seconds":7.266},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5639,"seconds":6.688},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5122,"seconds":6.421}],
+        "H16": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4950,"seconds":8.5},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4941,"seconds":7.015},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4898,"seconds":7.157}],
+        "H17": [{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":2043,"seconds":3.921},{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":2100,"seconds":2.547},{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":2040,"seconds":3.266}],
+        "H18": [{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1960,"seconds":2.329},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":2010,"seconds":2.922},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1998,"seconds":2.594}],
+        "H19": [{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":5507,"seconds":6.953},{"grade":"A","cited":[1,2,4,5],"calls":3,"tokens":5251,"seconds":6.047},{"grade":"A","cited":[1,2,4,5],"calls":3,"tokens":5288,"seconds":6.219}],
+        "H20": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5654,"seconds":5.406},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5981,"seconds":6.25},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5639,"seconds":6.062}],
+        "H21": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5363,"seconds":7.156},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5239,"seconds":4.765},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5261,"seconds":4.86}],
+        "H22": [{"grade":"X","cited":[],"calls":3,"tokens":6013,"seconds":4.859},{"grade":"X","cited":[],"calls":4,"tokens":8477,"seconds":8.891},{"grade":"X","cited":[],"calls":3,"tokens":5892,"seconds":5.422}],
+        "H23": [{"grade":"A","cited":[1,2],"calls":1,"tokens":1637,"seconds":2.672},{"grade":"A","cited":[1,2],"calls":1,"tokens":1657,"seconds":1.656},{"grade":"A","cited":[1,2],"calls":1,"tokens":1629,"seconds":2.657}],
+        "H24": [{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3397,"seconds":2.859},{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3319,"seconds":3.094},{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3378,"seconds":3.5}]
+      }
+    },
+    {
+      "freeze_sha256": "91a323450b1bc0cc9e41c12f6c9e9df05b79aeef65d8ce39a071b3d30cf4a0d8",
+      "cases": {
+        "H01": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4407,"seconds":6.812},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4501,"seconds":6.125},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4486,"seconds":6.093}],
+        "H02": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5237,"seconds":6.219},{"grade":"P","cited":[1,2,3],"calls":3,"tokens":5363,"seconds":6.437},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5480,"seconds":6.282}],
+        "H03": [{"grade":"A","cited":[1,2],"calls":3,"tokens":4610,"seconds":7.079},{"grade":"A","cited":[1,2],"calls":3,"tokens":4657,"seconds":5.922},{"grade":"A","cited":[1,2],"calls":3,"tokens":4760,"seconds":5.156}],
+        "H04": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4311,"seconds":7.078},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4415,"seconds":6.406},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4429,"seconds":5.187}],
+        "H05": [{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1611,"seconds":2.563},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1635,"seconds":2.437},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":1667,"seconds":2.907}],
+        "H06": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5309,"seconds":4.875},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5302,"seconds":5.766},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5302,"seconds":4.765}],
+        "H07": [{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":3792,"seconds":5.906},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":3954,"seconds":6.422},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":3780,"seconds":6.281}],
+        "H08": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4144,"seconds":5.485},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4096,"seconds":6.672},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4803,"seconds":7.422}],
+        "H09": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5509,"seconds":6.5},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5493,"seconds":6.094},{"grade":"A","cited":[1,2,3,4],"calls":4,"tokens":8165,"seconds":8.531}],
+        "H10": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":3857,"seconds":6.171},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":3971,"seconds":5.703},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":3860,"seconds":5.219}],
+        "H11": [{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1903,"seconds":2.563},{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1912,"seconds":2.625},{"grade":"A","cited":[1,2,3,4,5],"calls":1,"tokens":1920,"seconds":2.266}],
+        "H12": [{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4909,"seconds":3.515},{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4944,"seconds":4.531},{"grade":"A","cited":[1,2,3,4],"calls":2,"tokens":4958,"seconds":2.844}],
+        "H13": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4488,"seconds":6.89},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4643,"seconds":6.204},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":4414,"seconds":6.141}],
+        "H14": [{"grade":"X","cited":[1,2,3,4,5],"calls":3,"tokens":5159,"seconds":6.219},{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":5174,"seconds":6.921},{"grade":"X","cited":[1,2,3,4,5],"calls":3,"tokens":5207,"seconds":6.75}],
+        "H15": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4920,"seconds":6.016},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5124,"seconds":7.469},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4216,"seconds":5.593}],
+        "H16": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4902,"seconds":7.39},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5781,"seconds":6.844},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":4869,"seconds":5.594}],
+        "H17": [{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":2040,"seconds":3.312},{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":2029,"seconds":3.11},{"grade":"A","cited":[1,2,3,4],"calls":1,"tokens":2072,"seconds":2.406}],
+        "H18": [{"grade":"A","cited":[1,2,3],"calls":1,"tokens":2036,"seconds":2.813},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":2039,"seconds":2.281},{"grade":"A","cited":[1,2,3],"calls":1,"tokens":2031,"seconds":2.797}],
+        "H19": [{"grade":"A","cited":[1,2,3,4,5],"calls":3,"tokens":5284,"seconds":5.782},{"grade":"A","cited":[1,2,4,5],"calls":3,"tokens":5388,"seconds":6.906},{"grade":"A","cited":[1,2,4,5],"calls":3,"tokens":5310,"seconds":6.203}],
+        "H20": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":6053,"seconds":5.812},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":6077,"seconds":6.094},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":6018,"seconds":5.313}],
+        "H21": [{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5215,"seconds":4.578},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5215,"seconds":6.344},{"grade":"A","cited":[1,2,3],"calls":3,"tokens":5221,"seconds":5.328}],
+        "H22": [{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5856,"seconds":5.047},{"grade":"A","cited":[1,2,3,4],"calls":3,"tokens":5805,"seconds":5.781},{"grade":"X","cited":[2,3,4],"calls":3,"tokens":5992,"seconds":4.875}],
+        "H23": [{"grade":"A","cited":[1,2],"calls":1,"tokens":1682,"seconds":2.984},{"grade":"A","cited":[1,2],"calls":1,"tokens":1650,"seconds":2.844},{"grade":"A","cited":[1,2],"calls":1,"tokens":1670,"seconds":2.657}],
+        "H24": [{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3264,"seconds":4.5},{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3416,"seconds":4.297},{"grade":"A","cited":[1,2,3,4,5],"calls":2,"tokens":3301,"seconds":4.171}]
+      }
+    }
+  ]
+}

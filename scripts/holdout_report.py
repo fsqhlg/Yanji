@@ -15,7 +15,7 @@ def load():
     return json.loads(DATA.read_text(encoding="utf-8"))
 
 
-def validate(study):
+def validate(study, *, versions=VERSIONS):
     repos = [p["repo"] for p in study["repos"]]
     cases = study["cases"]
     if len(set(repos)) != 4 or len(cases) != 24 or len({c["id"] for c in cases}) != 24:
@@ -28,7 +28,7 @@ def validate(study):
         refs = case["targets"]
         if not refs or len(refs) != len(set(refs)):
             raise ValueError(f"Invalid reference list for {case['id']}")
-        for version in VERSIONS:
+        for version in versions:
             row = case[version]
             cited = row["cited"]
             if (
