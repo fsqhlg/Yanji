@@ -11,7 +11,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import deepseek, engine, investigation, investigation_bench, review_routes
+from . import adaptive, deepseek, engine, investigation, investigation_bench, review_routes
 
 ACTIVE = ("running", "pausing")
 
@@ -22,6 +22,7 @@ class Start(BaseModel):
     ref: str = Field(default="", pattern=r"^(S[1-9][0-9]{0,4})?$")
     model: str = Field(default="local", max_length=40)
     max_calls: int = Field(default=4, ge=2, le=7, strict=True)
+    strategy: Literal["classic", "adaptive"] = "classic"
 
 
 class Control(BaseModel):
@@ -43,7 +44,11 @@ def _prepare(run):
             if not os.getenv("YANJI_CODE_MODEL"):
                 raise engine.ModelError("未配置本地模型。")
             return req, None, len((engine.SYSTEM + req.prompt).encode("utf-8"))
-        if req.evidence is not None and run.get("report_retry"):
+        if (
+            req.evidence is not None
+            and run.get("report_retry")
+            and run.get("route") not in ("direct", "investigate")
+        ):
             req = replace(
                 req,
                 prompt=req.prompt
@@ -200,7 +205,14 @@ class Investigations:
         except KeyError:
             raise HTTPException(404, "项目已移除。") from None
         try:
-            steps = investigation.initial_steps(data, req.question, req.ref)
+            route = "classic"
+            steps = []
+            if req.strategy == "adaptive" and not req.ref:
+                steps, confident = adaptive.initial(data, req.question)
+                route = "direct" if confident else "investigate"
+            if not steps:
+                steps = investigation.initial_steps(data, req.question, req.ref)
+                route = "pinned" if req.ref else route
         except (KeyError, ValueError):
             raise HTTPException(422, "无法定位起点，请检查源码编号或问题。") from None
         rid = uuid4().hex
@@ -215,7 +227,9 @@ class Investigations:
             tokens=0,
             prompt_bytes=0,
             reserved_output=0,
-            conclude=False,
+            route=route,
+            initial_count=len(steps),
+            conclude=route == "direct",
             steps=steps,
             report=None,
             preview=None,
@@ -295,10 +309,21 @@ class Investigations:
                     req, reader = self._reserve(db, run)
                 try:
                     output = reader.generate(req.prompt, req.schema, req.limit)
+                    if (
+                        run.get("route") in ("direct", "investigate")
+                        and run["model"] != "local"
+                        and req.evidence is not None
+                        and adaptive.contradictory_lead(output)
+                    ):
+                        raise deepseek.InvalidOutput("首句肯定与后文否定可能冲突，请按条件核实。")
                 except deepseek.InvalidOutput as exc:
                     if run["calls"] >= run["max_calls"]:
                         raise
                     if req.evidence is not None:
+                        if run.get("route") in ("direct", "investigate") and run.get(
+                            "report_retry"
+                        ):
+                            raise
                         run["report_retry"] = True
                         action = "等待确认后重新整理证据"
                     else:
@@ -318,6 +343,7 @@ class Investigations:
                 else:
                     data = self.store.get(pid) if req.evidence is None else None
                     investigation.apply_result(run, data, req, output)
+                adaptive.continue_after_read(run)
                 with self.transaction() as db:
                     latest = _load(db, pid, rid)
                     run.update(revision=latest["revision"], tokens=run["tokens"] + reader.tokens)

@@ -1,0 +1,743 @@
+{
+  "repo": "macrozheng/mall",
+  "sha": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+  "cases": [
+    {
+      "id": "p3-01",
+      "question": "后台批量关闭订单与删除订单是不是同一个状态字段？关闭时过滤什么记录，历史里是什么状态？",
+      "title": "后台批量关闭订单与删除订单是不是同一个状态字段？关闭时过",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "关闭status4，未删除且ID匹配，历史4；删除deleteStatus1",
+      "targets": [
+        {
+          "label": "close L63",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "close",
+          "line": 63,
+          "sha256": "c7bd12bbb7667c865f6f9eae49ccbe3c2d232241103c7e41962782e44d12b464"
+        },
+        {
+          "label": "close L65",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "close",
+          "line": 65,
+          "sha256": "750f7b80f020b220dac6ef5fe1c41c4759ec20582ffc99e60cff4befc3c9668f"
+        },
+        {
+          "label": "close L72",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "close",
+          "line": 72,
+          "sha256": "61f92e551cf785d57c8ab7c5bd6925b80fb93aa8dceaba680c1670d06e1d7950"
+        },
+        {
+          "label": "delete L83",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "delete",
+          "line": 83,
+          "sha256": "032c56e37beb9117fba8563b31586f8a9c1c0630291bcc317a8279f37113960e"
+        }
+      ]
+    },
+    {
+      "id": "p3-02",
+      "question": "新建优惠券时三种计数怎么初始化？useType 为 2 时关联哪类对象？",
+      "title": "新建优惠券时三种计数怎么初始化？useType 为 2 ",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "count为发行量，使用和领取清零，关联商品",
+      "targets": [
+        {
+          "label": "create L39",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "create",
+          "line": 39,
+          "sha256": "29eef52ff2200aec62644b414d1a658b24c0d3814a03d423b2c35302a57dcc9f"
+        },
+        {
+          "label": "create L40",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "create",
+          "line": 40,
+          "sha256": "b7967c55052a4337629d5cf209d4d5bd70af53a0c9b9e3e8f136f7ce9def8797"
+        },
+        {
+          "label": "create L41",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "create",
+          "line": 41,
+          "sha256": "96aba52ea0c01af935124cdbacf6ba57e545eb03e2d99db42ed6e8cc8c36b80f"
+        },
+        {
+          "label": "create L45",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "create",
+          "line": 45,
+          "sha256": "fa83f7edac895d6fcc7ef88f49fc7328c1b88bbba204aea95e17bcdc64171a2b"
+        },
+        {
+          "label": "create L49",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "create",
+          "line": 49,
+          "sha256": "2273796ca4fdf90a93069003cc90c9cfd65ba5bb28f367960093862d46bfc39d"
+        }
+      ]
+    },
+    {
+      "id": "p3-03",
+      "question": "更新品牌时 firstLetter 留空会怎样？品牌名变化会同步到商品吗？",
+      "title": "更新品牌时 firstLetter 留空会怎样？品牌名变",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "名称首字符，先更新商品再改品牌",
+      "targets": [
+        {
+          "label": "updateBrand L53",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "updateBrand",
+          "line": 53,
+          "sha256": "2135eba3e677c326926d6a03971df9b8104951a82c4f1f5da1a8378d90e23079"
+        },
+        {
+          "label": "updateBrand L57",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "updateBrand",
+          "line": 57,
+          "sha256": "a73d5655bb3f59f270e50492007be35bf9ad68d948de18337eee10a8db350cc0"
+        },
+        {
+          "label": "updateBrand L60",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "updateBrand",
+          "line": 60,
+          "sha256": "812c66a46f3e73ee9e77f017419e1025208bcb82214d73f44fbe393d2ea44186"
+        },
+        {
+          "label": "updateBrand L61",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "updateBrand",
+          "line": 61,
+          "sha256": "2aeef0c6df3360b71c21fc25111570aa583749496d09cd488b5e500143aa20f5"
+        }
+      ]
+    },
+    {
+      "id": "p3-04",
+      "question": "菜单层级如何计算？父菜单不存在会怎样？",
+      "title": "菜单层级如何计算？父菜单不存在会怎样？",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "根和缺失均0，找到父加1",
+      "targets": [
+        {
+          "label": "updateLevel L38",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java",
+          "symbol": "updateLevel",
+          "line": 38,
+          "sha256": "d7b3efebed4d5532e7afa4ea761938abb561271f79637ae34505f1645411d877"
+        },
+        {
+          "label": "updateLevel L43",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java",
+          "symbol": "updateLevel",
+          "line": 43,
+          "sha256": "1cae36dcb4b2022408b991dd0e0dc193e05242c351a4dcaf38d3f29609858139"
+        },
+        {
+          "label": "updateLevel L45",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java",
+          "symbol": "updateLevel",
+          "line": 45,
+          "sha256": "d7b3efebed4d5532e7afa4ea761938abb561271f79637ae34505f1645411d877"
+        }
+      ]
+    },
+    {
+      "id": "p3-05",
+      "question": "批量删除商品属性时，删除数量超过已有计数会导致负数吗？属性与参数都要看。",
+      "title": "批量删除商品属性时，删除数量超过已有计数会导致负数吗？属",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "两者都归零保护",
+      "targets": [
+        {
+          "label": "delete L81",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java",
+          "symbol": "delete",
+          "line": 81,
+          "sha256": "098f56e4b9684109c9be0ab0b3e3f128968893cb4ec0cda0177cd1a9044f8311"
+        },
+        {
+          "label": "delete L82",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java",
+          "symbol": "delete",
+          "line": 82,
+          "sha256": "74534c92eecc3806fc222eda92178692fb1aeef4923bc0d0781f27d6a152c5f8"
+        },
+        {
+          "label": "delete L84",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java",
+          "symbol": "delete",
+          "line": 84,
+          "sha256": "e813804fd198debdf8becc549efc46c158af4bd024cddb82d3badfb1fb3a9b29"
+        },
+        {
+          "label": "delete L90",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java",
+          "symbol": "delete",
+          "line": 90,
+          "sha256": "317e1a21f56cd1e89b37f5462db96043ed4ab67f62fb3217a229ac2c8d6da5d3"
+        }
+      ]
+    },
+    {
+      "id": "p3-06",
+      "question": "批量发货后的操作历史如何写入，状态值是多少？",
+      "title": "批量发货后的操作历史如何写入，状态值是多少？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "状态2，批量写入",
+      "targets": [
+        {
+          "label": "delivery L44",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "delivery",
+          "line": 44,
+          "sha256": "c0ab35f162130d8449b2e14a6907de32af82a5794ac9740bf93555e67e84e8f2"
+        },
+        {
+          "label": "delivery L52",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "delivery",
+          "line": 52,
+          "sha256": "028fc98949f76bf7b844b954cef71dad50b7f86faf9cc63eabbe69bbd3c1cd34"
+        },
+        {
+          "label": "delivery L56",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "delivery",
+          "line": 56,
+          "sha256": "1b421397f9bb9e5d42b2ff78c08cb574b908ac75fbadc606a73f6ea1f00cc021"
+        }
+      ]
+    },
+    {
+      "id": "p3-07",
+      "question": "后台关闭和逻辑删除订单的 ID 与删除标记筛选是否相同？",
+      "title": "后台关闭和逻辑删除订单的 ID 与删除标记筛选是否相同？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "同样限制未删除及ID列表",
+      "targets": [
+        {
+          "label": "close L65",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "close",
+          "line": 65,
+          "sha256": "750f7b80f020b220dac6ef5fe1c41c4759ec20582ffc99e60cff4befc3c9668f"
+        },
+        {
+          "label": "delete L85",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "delete",
+          "line": 85,
+          "sha256": "750f7b80f020b220dac6ef5fe1c41c4759ec20582ffc99e60cff4befc3c9668f"
+        }
+      ]
+    },
+    {
+      "id": "p3-08",
+      "question": "后台修改订单信息时更新与写操作历史的先后顺序如何？",
+      "title": "后台修改订单信息时更新与写操作历史的先后顺序如何？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "先更新后历史",
+      "targets": [
+        {
+          "label": "updateReceiverInfo L106",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "updateReceiverInfo",
+          "line": 106,
+          "sha256": "2e9b25fd7382912fc18c4358bd2b5662c65f60e189163ba86afabc2262c8e0e3"
+        },
+        {
+          "label": "updateReceiverInfo L114",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/OmsOrderServiceImpl.java",
+          "symbol": "updateReceiverInfo",
+          "line": 114,
+          "sha256": "c95ad94f317afff64a1516446f12236d394362f05030363d7544e75a6abc0b9e"
+        }
+      ]
+    },
+    {
+      "id": "p3-09",
+      "question": "品牌创建时缺失首字母怎样填充和插入？",
+      "title": "品牌创建时缺失首字母怎样填充和插入？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "取名称首字符再选择性插入",
+      "targets": [
+        {
+          "label": "createBrand L40",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "createBrand",
+          "line": 40,
+          "sha256": "c3ad905c81d16535ef002064c6637c70d59777d58ebfcebeb0388f434578c979"
+        },
+        {
+          "label": "createBrand L41",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "createBrand",
+          "line": 41,
+          "sha256": "2135eba3e677c326926d6a03971df9b8104951a82c4f1f5da1a8378d90e23079"
+        },
+        {
+          "label": "createBrand L43",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "createBrand",
+          "line": 43,
+          "sha256": "475e013c15c33d790c3559c9687c2509d1443415e60979be9d6771d00ee863df"
+        }
+      ]
+    },
+    {
+      "id": "p3-10",
+      "question": "品牌列表按什么排序，可以按哪些条件筛选？",
+      "title": "品牌列表按什么排序，可以按哪些条件筛选？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "sort倒序、关键字和展示状态",
+      "targets": [
+        {
+          "label": "listBrand L80",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "listBrand",
+          "line": 80,
+          "sha256": "bcfc3406321f2652f45f33b3eebe1c071ce9a13b946b74daa7531335eb6d79d1"
+        },
+        {
+          "label": "listBrand L82",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "listBrand",
+          "line": 82,
+          "sha256": "d6946a8b68ce8127e84598bda37d0cc15bc4fe92a40ee00bdc4902e49ffeb68f"
+        },
+        {
+          "label": "listBrand L85",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "listBrand",
+          "line": 85,
+          "sha256": "d95f26576a933197f2ebb816d8cf96ee39f093bcc8da40b466d3c2c5e86a1a1e"
+        }
+      ]
+    },
+    {
+      "id": "p3-11",
+      "question": "品牌显示和厂家状态批量修改分别设置哪个字段？",
+      "title": "品牌显示和厂家状态批量修改分别设置哪个字段？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "showStatus和factoryStatus",
+      "targets": [
+        {
+          "label": "updateShowStatus L99",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "updateShowStatus",
+          "line": 99,
+          "sha256": "60f0b1e99fca19650d7ce8770f77f862fd800953db447559a97e0d076e034ebe"
+        },
+        {
+          "label": "updateFactoryStatus L108",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsBrandServiceImpl.java",
+          "symbol": "updateFactoryStatus",
+          "line": 108,
+          "sha256": "7f2ba12bbe16757878c404bb75eed6f1ceb7e43a57e13013c1603cf73714efbf"
+        }
+      ]
+    },
+    {
+      "id": "p3-12",
+      "question": "创建商品属性 type 为 0 和 1 分别修改什么计数？",
+      "title": "创建商品属性 type 为 0 和 1 分别修改什么计数",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "属性数和参数数",
+      "targets": [
+        {
+          "label": "create L49",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java",
+          "symbol": "create",
+          "line": 49,
+          "sha256": "a9fada59ea1306c992a3ae1a7b09025b75c6fe926fe64f6a1efb7be4ee9357f5"
+        },
+        {
+          "label": "create L51",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java",
+          "symbol": "create",
+          "line": 51,
+          "sha256": "bc920bed9f816d95b787013687ae805481f4073a2764a2c83e2dd963089bb06d"
+        },
+        {
+          "label": "create L53",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java",
+          "symbol": "create",
+          "line": 53,
+          "sha256": "d2045d5224694533c0a605a7113abe6e7a69a9c5dfe363d39ce8dd216b3a6ae2"
+        }
+      ]
+    },
+    {
+      "id": "p3-13",
+      "question": "新增商品分类时商品数初始化为多少，何时处理属性关联？",
+      "title": "新增商品分类时商品数初始化为多少，何时处理属性关联？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "0，关联列表非空",
+      "targets": [
+        {
+          "label": "create L40",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java",
+          "symbol": "create",
+          "line": 40,
+          "sha256": "ac2d3e17ffc3e73831cd356047e299426ac712bf68353ecd010f35f57a426fd4"
+        },
+        {
+          "label": "create L47",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java",
+          "symbol": "create",
+          "line": 47,
+          "sha256": "21fad3629b87725b152426240b6a69b2298341ae9dececcdb2777874af9d285a"
+        }
+      ]
+    },
+    {
+      "id": "p3-14",
+      "question": "修改商品分类时传入空的属性列表还会清理旧关联吗？",
+      "title": "修改商品分类时传入空的属性列表还会清理旧关联吗？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "两种分支都清理",
+      "targets": [
+        {
+          "label": "update L85",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java",
+          "symbol": "update",
+          "line": 85,
+          "sha256": "256b4c2f3fa60b76a5ee90d266eb6acad899a884460ed4684d5121e4ca0788ee"
+        },
+        {
+          "label": "update L90",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java",
+          "symbol": "update",
+          "line": 90,
+          "sha256": "256b4c2f3fa60b76a5ee90d266eb6acad899a884460ed4684d5121e4ca0788ee"
+        }
+      ]
+    },
+    {
+      "id": "p3-15",
+      "question": "商品分类设置层级时找不到父分类怎么办？",
+      "title": "商品分类设置层级时找不到父分类怎么办？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "根0，父层级加一或回退0",
+      "targets": [
+        {
+          "label": "setCategoryLevel L143",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java",
+          "symbol": "setCategoryLevel",
+          "line": 143,
+          "sha256": "e6f1005c50c93e41b48d32ab20a017a98f0305b029185f0002b4d539a6417297"
+        },
+        {
+          "label": "setCategoryLevel L148",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java",
+          "symbol": "setCategoryLevel",
+          "line": 148,
+          "sha256": "5dd21d3d8b25d72f7d9962e8a33c418cd676a6a11bd3d6ffa46088b1472ac67f"
+        },
+        {
+          "label": "setCategoryLevel L150",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java",
+          "symbol": "setCategoryLevel",
+          "line": 150,
+          "sha256": "e6f1005c50c93e41b48d32ab20a017a98f0305b029185f0002b4d539a6417297"
+        }
+      ]
+    },
+    {
+      "id": "p3-16",
+      "question": "创建优惠券时 useType 为 1 如何保存品类关系？",
+      "title": "创建优惠券时 useType 为 1 如何保存品类关系？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "填券ID后批量写入",
+      "targets": [
+        {
+          "label": "create L52",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "create",
+          "line": 52,
+          "sha256": "0b7473e4890ced722f155352a0ecc0ea1bfcb415ee10b5f3c58a214032b217cb"
+        },
+        {
+          "label": "create L54",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "create",
+          "line": 54,
+          "sha256": "fc1f028a1a381b70584745cdf30a8832ca5c0900bf4a4d794ecf570103461696"
+        },
+        {
+          "label": "create L56",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "create",
+          "line": 56,
+          "sha256": "e7ea9b4d8e74f2b5958b817ba8b411450112201b8ece18994b63dfedfcbcb9e0"
+        }
+      ]
+    },
+    {
+      "id": "p3-17",
+      "question": "删除优惠券时还清理哪两类关联？",
+      "title": "删除优惠券时还清理哪两类关联？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "商品和分类",
+      "targets": [
+        {
+          "label": "delete L64",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "delete",
+          "line": 64,
+          "sha256": "844965f04368ae7ed517119ccb09c4a5ac8f9c97eee6bd3d4159e18434b159d5"
+        },
+        {
+          "label": "delete L66",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "delete",
+          "line": 66,
+          "sha256": "b2805aabff0a1798c2b4ba617a86717394c512aa5de340585e9063fe00d0c87c"
+        },
+        {
+          "label": "delete L68",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java",
+          "symbol": "delete",
+          "line": 68,
+          "sha256": "4a54b253835d3eeba2146002a6e33e33e5d7534e016a357af0d9b924ec0fa167"
+        }
+      ]
+    },
+    {
+      "id": "p3-18",
+      "question": "秒杀场次创建时间如何设置？",
+      "title": "秒杀场次创建时间如何设置？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "插入前设当前时间",
+      "targets": [
+        {
+          "label": "create L30",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsFlashPromotionSessionServiceImpl.java",
+          "symbol": "create",
+          "line": 30,
+          "sha256": "f0f5e63d1eba5a286ffc40d6c22be3b20423a14934475a2f9e5003eed0f040d5"
+        },
+        {
+          "label": "create L31",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsFlashPromotionSessionServiceImpl.java",
+          "symbol": "create",
+          "line": 31,
+          "sha256": "31356250cee20a1f5d9f5cd0ca33c5591ecff079b82444da657345b2338ba41b"
+        }
+      ]
+    },
+    {
+      "id": "p3-19",
+      "question": "更新秒杀场次状态使用全量更新吗？",
+      "title": "更新秒杀场次状态使用全量更新吗？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "选择性更新",
+      "targets": [
+        {
+          "label": "updateStatus L44",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsFlashPromotionSessionServiceImpl.java",
+          "symbol": "updateStatus",
+          "line": 44,
+          "sha256": "047c1c563e0c0893cc83db6e5417fd27a8962576354aefa56490b9287e28238a"
+        },
+        {
+          "label": "updateStatus L45",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/SmsFlashPromotionSessionServiceImpl.java",
+          "symbol": "updateStatus",
+          "line": 45,
+          "sha256": "b03edcd90094af587723c82598890c26ad2cc394b590fc871b39a0d33f564e99"
+        }
+      ]
+    },
+    {
+      "id": "p3-20",
+      "question": "菜单列表查询按哪个字段排序？",
+      "title": "菜单列表查询按哪个字段排序？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "sort倒序",
+      "targets": [
+        {
+          "label": "list L71",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java",
+          "symbol": "list",
+          "line": 71,
+          "sha256": "eea9a5941bdaf049e64e53e35b08d7c565d23ae852fa102689272ad9df9a14fe"
+        }
+      ]
+    },
+    {
+      "id": "p3-21",
+      "question": "隐藏菜单修改哪个字段，用什么更新方式？",
+      "title": "隐藏菜单修改哪个字段，用什么更新方式？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "hidden，选择性更新",
+      "targets": [
+        {
+          "label": "updateHidden L90",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java",
+          "symbol": "updateHidden",
+          "line": 90,
+          "sha256": "e53ea97130b4a6f7ab6760f992210ac5020ad917282d3c249437ef4af44a26ac"
+        },
+        {
+          "label": "updateHidden L91",
+          "path": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java",
+          "symbol": "updateHidden",
+          "line": 91,
+          "sha256": "7cac987458f2756e8217b23b00548372b09577f30359b4158b9c9f25369a1855"
+        }
+      ]
+    },
+    {
+      "id": "p3-22",
+      "question": "RedisServiceImpl 设置过期和查询剩余时间默认用什么单位？",
+      "title": "RedisServiceImpl 设置过期和查询剩余时间",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "秒",
+      "targets": [
+        {
+          "label": "expire L47",
+          "path": "mall-common/src/main/java/com/macro/mall/common/service/impl/RedisServiceImpl.java",
+          "symbol": "expire",
+          "line": 47,
+          "sha256": "ec015f2c43fe68ddccab40db5a0fbf3030c7ca5c00f1db1a99cdfa445b0e1336"
+        },
+        {
+          "label": "getExpire L52",
+          "path": "mall-common/src/main/java/com/macro/mall/common/service/impl/RedisServiceImpl.java",
+          "symbol": "getExpire",
+          "line": 52,
+          "sha256": "12b808b4f90a0e7baceb9d252fa0820ff8d0bcfd6f33fac1d86ba0ed1eb590e3"
+        }
+      ]
+    },
+    {
+      "id": "p3-23",
+      "question": "Redis 普通值和 Hash 递减是怎么实现的？",
+      "title": "Redis 普通值和 Hash 递减是怎么实现的？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "increment传负delta",
+      "targets": [
+        {
+          "label": "decr L67",
+          "path": "mall-common/src/main/java/com/macro/mall/common/service/impl/RedisServiceImpl.java",
+          "symbol": "decr",
+          "line": 67,
+          "sha256": "c0fdcef324adb6ef27cdafe877c7a2b8d611f93811f1878c32f526733b466783"
+        },
+        {
+          "label": "hDecr L119",
+          "path": "mall-common/src/main/java/com/macro/mall/common/service/impl/RedisServiceImpl.java",
+          "symbol": "hDecr",
+          "line": 119,
+          "sha256": "c69d9ce2f1f3cc1e97c891165a5f9f331608605e1878e68e6072762f6e386b5b"
+        }
+      ]
+    },
+    {
+      "id": "p3-24",
+      "question": "列表追加单个元素与批量追加分别调用什么 Redis 操作？",
+      "title": "列表追加单个元素与批量追加分别调用什么 Redis 操作",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "rightPush和rightPushAll",
+      "targets": [
+        {
+          "label": "lPush L171",
+          "path": "mall-common/src/main/java/com/macro/mall/common/service/impl/RedisServiceImpl.java",
+          "symbol": "lPush",
+          "line": 171,
+          "sha256": "e415d69aceb6182bffb21929255cc51d1de821bfd3058973ddd3429db82be91f"
+        },
+        {
+          "label": "lPushAll L183",
+          "path": "mall-common/src/main/java/com/macro/mall/common/service/impl/RedisServiceImpl.java",
+          "symbol": "lPushAll",
+          "line": 183,
+          "sha256": "400f8adef5f17ab5360318f4ada0fe624c109c08dde97646f81bd56c944c9e04"
+        }
+      ]
+    },
+    {
+      "id": "p3-25",
+      "question": "带有效期的列表单项追加会返回过期操作结果吗？",
+      "title": "带有效期的列表单项追加会返回过期操作结果吗？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "返回追加结果",
+      "targets": [
+        {
+          "label": "lPush L177",
+          "path": "mall-common/src/main/java/com/macro/mall/common/service/impl/RedisServiceImpl.java",
+          "symbol": "lPush",
+          "line": 177,
+          "sha256": "f4d3e45c3feccf33d90b1d25602961a54367fcb50d17631738eb99e6c52e983d"
+        },
+        {
+          "label": "lPush L178",
+          "path": "mall-common/src/main/java/com/macro/mall/common/service/impl/RedisServiceImpl.java",
+          "symbol": "lPush",
+          "line": 178,
+          "sha256": "32352169a32c35257dca4ea91a33183c2ec115b859732ff1ad4a5042000163d7"
+        }
+      ]
+    }
+  ]
+}

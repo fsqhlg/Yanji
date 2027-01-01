@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yanji · 跨项目源码评测</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;color:#142d39;background:#f4f6f6;margin:0}header{background:#112f3a;color:white}main,.bar{width:min(1100px,94%);margin:auto;padding:22px 0}.bar{padding:34px 0}h1,h2,p{margin:8px 0}h1{font-size:clamp(24px,4vw,36px)}header small{color:#82dfca;letter-spacing:2px}header p{color:#d4e6ea}section,.case{background:white;border-radius:13px;margin-bottom:14px;padding:18px 24px;border:1px solid #dfe8e8}h2{font-size:19px}.wide{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:9px 12px;border-bottom:1px solid #e3e9ec}th,small{color:#586c77;font-weight:400}td:first-child,th:first-child{text-align:left}a,strong{color:#096c64}meter{accent-color:#0b8d78;width:75px}summary{cursor:pointer;display:flex;align-items:center;gap:14px}summary:before{content:"＋";color:#08756d}details[open]>summary:before{content:"−"}summary small{min-width:174px}summary b{flex:1}em{font-style:normal;border-radius:7px;background:#edf1f3;color:#425d68;padding:3px 9px;font-size:13px;white-space:nowrap}.A{color:#006044;background:#d9f6eb}.F,.X{color:#a93621;background:#ffe8e2}.N,.P{background:#fff0d3;color:#794916}article{border-top:1px solid #dbe3e7;padding:14px 0;overflow-wrap:anywhere}.inside{padding-top:10px}.case{padding:14px 18px;margin:8px 0}.filters{position:sticky;top:0;background:#f4f6f6;display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;align-items:center}select,input,button{padding:10px 12px;border-radius:7px;border:1px solid #cfdada;background:white;color:inherit}button{cursor:pointer}#count{margin-left:auto}input{min-width:120px;flex:1}#hint{font-size:13px;color:#506570}@media(max-width:700px){section,.case{padding:12px}summary{align-items:start;flex-wrap:wrap;gap:6px}summary b{order:3;flex-basis:100%}select{max-width:48%}.filters{position:static}body{font-size:14px}}
+</style><header><div class="bar"><small>YANJI　/　TRANSFER EVALUATION　01</small><h1>换一个仓库，研迹还能答对吗？</h1>
+<p>4 个公开快照　·　100 道源码题　·　234 个目标行　·　20 题 × 4 种 Flash 调用方式</p></div></header>
+<main>{{overview}}<section><h2>01　检索能否找到关键行</h2>
+<p>下表只统计测试集，每个项目 20 题。排名前 8 的片段包含目标行即命中。完整命中要求题目所有目标行都被覆盖。</p>
+<div class="wide"><table><tr><th>仓库与版本</th><th>索引 / 跳过文件</th><th>词法</th><th>增强</th><th>增强召回率</th><th>完整命中</th></tr>{{summary}}</table></div>
+<small>只对能被索引的源码出题。mall 有大量候选文件超过索引上限，结果不能外推到整仓。</small></section>
+<section><h2>02　答案是否覆盖关键条件</h2>
+<p>每组使用相同 20 道预选题。答全要求给出全部核心要点且没有关键错误。完整报告也可能只给出部分答案或明确拒答。</p>
+<div class="wide"><table><tr><th>模式</th><th>生成</th><th>答全</th><th>部分</th><th>有误</th><th>未作答</th><th>失败</th><th>调用</th><th>Tokens</th><th>均时</th></tr>{{modes}}</table></div>
+<small>直接组只有仓库名和问题，仍要求按材料回答。单次检索提供前 8 段，每段至多 1,100 字符。受限组关闭分支分析、调用追踪、谓词跟踪和配对写入，两组 Agent 均保留源码分块、引用校验与恢复。并行运行的均时仅供本机参考。未复核的重跑结果不计入五种判分。</small></section>
+<h2>03　逐题对照</h2><div id="hint">默认列出 20 道云端题。点击题目可对比回答、工具轨迹、目标行和排名。切换「全部题目」可查看完整题库。标签以完整 Agent 为准。</div>
+<div class="filters"><select id="proj" aria-label="项目"><option value="">全部项目</option>{{options}}</select>
+<select id="mark" aria-label="结果"><option value="probe">云端对照</option><option value="">全部题目</option><option value="miss">未答全</option><option value="A">答全</option><option value="test">测试集</option><option value="dev">开发集</option></select>
+<input id="search" placeholder="搜问题或编号" aria-label="搜索"><button id="clear">重置</button><small id="count"></small></div>
+{{cards}}
+</main><script>
+const at=id=>document.getElementById(id);
+function filter(){let n=0;const p=at("proj").value,m=at("mark").value,q=at("search").value.toLowerCase().trim();
+document.querySelectorAll(".case").forEach(d=>{const z=d.dataset;const keep=(!p||z.proj===p)&&(!m||z.mark===m||z.split===m||(m==="probe"&&z.mark!=="offline")||(m==="miss"&&"PXNF".includes(z.mark)))&&d.querySelector("summary").textContent.toLowerCase().includes(q);d.hidden=!keep;if(keep)n++});at("count").textContent=n+" 道题"}
+for(const id of ["search","proj","mark"])at(id).oninput=filter;
+at("clear").onclick=()=>{at("proj").value=at("search").value="";at("mark").value="probe";filter()};filter()
+</script></html>

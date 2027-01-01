@@ -1,0 +1,666 @@
+{
+  "repo": "yangzongzhuan/RuoYi-Vue",
+  "sha": "e7e155063cfd8d6993625835b5bd3910260cc981",
+  "cases": [
+    {
+      "id": "p2-01",
+      "question": "系统参数按键查询时，缓存命中、查库命中、都没有分别怎么处理？",
+      "title": "系统参数按键查询时，缓存命中、查库命中、都没有分别怎么处",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "命中直接返回，查库后回填，未找到空字符串",
+      "targets": [
+        {
+          "label": "selectConfigByKey L67",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "selectConfigByKey",
+          "line": 67,
+          "sha256": "07cb5503b2cbc27bdaa321e8dc96031742bcfe465b830aa885e9d80b4619fb6a"
+        },
+        {
+          "label": "selectConfigByKey L71",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "selectConfigByKey",
+          "line": 71,
+          "sha256": "30c0a16e3842fd61dee325b4940a64ff4c1afe67cb0314d2e1be5de6e3400fcd"
+        },
+        {
+          "label": "selectConfigByKey L74",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "selectConfigByKey",
+          "line": 74,
+          "sha256": "eed4562e3045d378722c2853f2156fa56f35eb6a97f1810551084028f4fc8552"
+        },
+        {
+          "label": "selectConfigByKey L77",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "selectConfigByKey",
+          "line": 77,
+          "sha256": "af754f8a357cd3896fe54940fb2f2931b8e8f9193188c7f5d21391e74def48ec"
+        }
+      ]
+    },
+    {
+      "id": "p2-02",
+      "question": "暂停定时任务时，是先改数据库还是先暂停 Quartz？数据库未更新会怎样？",
+      "title": "暂停定时任务时，是先改数据库还是先暂停 Quartz？数",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "先更新，rows大于0才暂停",
+      "targets": [
+        {
+          "label": "pauseJob L83",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "pauseJob",
+          "line": 83,
+          "sha256": "43518e461e63fc088915b7f72ad5af477a5ccd02d5300deeb5b4ec5fac87460b"
+        },
+        {
+          "label": "pauseJob L84",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "pauseJob",
+          "line": 84,
+          "sha256": "f1e8f8745efd3c5fe83fc974ec8bed6953f2bae49ae957171848c18d3066f883"
+        },
+        {
+          "label": "pauseJob L85",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "pauseJob",
+          "line": 85,
+          "sha256": "8a32849546aa20f1cd7b19d7017ec354a7d68278d70e13e53be542d93c341ff4"
+        },
+        {
+          "label": "pauseJob L87",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "pauseJob",
+          "line": 87,
+          "sha256": "a098f39fe773c58e893fc1ea7e1287f8fd8af1b27d20fafaa1cac55da0a5c706"
+        }
+      ]
+    },
+    {
+      "id": "p2-03",
+      "question": "RateLimiterAspect 拿到 Redis 计数恰好等于 count 会拒绝吗？如果返回空呢？",
+      "title": "RateLimiterAspect 拿到 Redis 计",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "等于不拒绝，空或大于拒绝",
+      "targets": [
+        {
+          "label": "doBefore L59",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/aspectj/RateLimiterAspect.java",
+          "symbol": "doBefore",
+          "line": 59,
+          "sha256": "faf006d65ac8f3a65cff5bee85ae41d3f14c97c1ce9c7e02bb0fbfdb615aeeb5"
+        },
+        {
+          "label": "doBefore L60",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/aspectj/RateLimiterAspect.java",
+          "symbol": "doBefore",
+          "line": 60,
+          "sha256": "5d6ead326781c013ba72bfad01fab334955e93a5c2a767eb1e30482b0f160aad"
+        },
+        {
+          "label": "doBefore L62",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/aspectj/RateLimiterAspect.java",
+          "symbol": "doBefore",
+          "line": 62,
+          "sha256": "f82705bddf24c4cddf53526c0032ccabcbccefeb7d9b311b7bff5d45046e7851"
+        }
+      ]
+    },
+    {
+      "id": "p2-04",
+      "question": "验证码配置为空时默认开启吗？CaptchaController 在开关关闭时还会生成图片吗？",
+      "title": "验证码配置为空时默认开启吗？CaptchaControl",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "空默认开启，关闭提前返回",
+      "targets": [
+        {
+          "label": "getCode L51",
+          "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/CaptchaController.java",
+          "symbol": "getCode",
+          "line": 51,
+          "sha256": "111b652b42c4c3584f136f729ad4e2aa3e9aa64743f5a3f7ff38e2c0bb6aa40d"
+        },
+        {
+          "label": "getCode L53",
+          "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/CaptchaController.java",
+          "symbol": "getCode",
+          "line": 53,
+          "sha256": "dd19dca883d5eb42fa3f3b45d691c636b067bea24c270fd32866f50cf240d5ea"
+        },
+        {
+          "label": "selectCaptchaEnabled L89",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "selectCaptchaEnabled",
+          "line": 89,
+          "sha256": "4158e69ec3ecd9f68306efda30343cb4ff6d242277a0d3b6a48aeb00db18211a"
+        },
+        {
+          "label": "selectCaptchaEnabled L91",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "selectCaptchaEnabled",
+          "line": 91,
+          "sha256": "10e0fa08a73f0cd151617165a96e7df8c8d14ecfc63d6f1f343559f16198939f"
+        }
+      ]
+    },
+    {
+      "id": "p2-05",
+      "question": "RedisCache.expire 省略单位时用什么时间单位？指定单位后又怎样传到底层？",
+      "title": "RedisCache.expire 省略单位时用什么时间",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "默认秒，转换为Duration",
+      "targets": [
+        {
+          "label": "expire L62",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/core/redis/RedisCache.java",
+          "symbol": "expire",
+          "line": 62,
+          "sha256": "a660d9612fe386383930e2c5eb58a1f8feb56a5cabe2b895f07a9eb14114c333"
+        },
+        {
+          "label": "expire L75",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/core/redis/RedisCache.java",
+          "symbol": "expire",
+          "line": 75,
+          "sha256": "01b845f15afaad9ce32ad257df1210ddc9654d37b78a8b7341a042f837248a7a"
+        }
+      ]
+    },
+    {
+      "id": "p2-06",
+      "question": "图片验证码按哪些 captchaType 区分生成方式？",
+      "title": "图片验证码按哪些 captchaType 区分生成方式？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "math和char",
+      "targets": [
+        {
+          "label": "getCode L65",
+          "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/CaptchaController.java",
+          "symbol": "getCode",
+          "line": 65,
+          "sha256": "ad4ca590fb73eeb9fc60fef56a75d1724cafe3cb039bd639db718c3b5a02e8ad"
+        },
+        {
+          "label": "getCode L72",
+          "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/CaptchaController.java",
+          "symbol": "getCode",
+          "line": 72,
+          "sha256": "baa1d32ad81f12503a970cfc1253e0a5517d4d3f56e95301af033a90c264c800"
+        }
+      ]
+    },
+    {
+      "id": "p2-07",
+      "question": "验证码写入缓存使用什么有效期和单位？",
+      "title": "验证码写入缓存使用什么有效期和单位？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "CAPTCHA_EXPIRATION分钟",
+      "targets": [
+        {
+          "label": "getCode L78",
+          "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/CaptchaController.java",
+          "symbol": "getCode",
+          "line": 78,
+          "sha256": "52c961e50b0368a840ce114f2f15b5a14ec41408217af03c5e7f70ad493fc011"
+        }
+      ]
+    },
+    {
+      "id": "p2-08",
+      "question": "验证码接口成功时返回的标识和图片字段是什么？",
+      "title": "验证码接口成功时返回的标识和图片字段是什么？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "uuid和img",
+      "targets": [
+        {
+          "label": "getCode L90",
+          "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/CaptchaController.java",
+          "symbol": "getCode",
+          "line": 90,
+          "sha256": "87d67280e596b9d8a50751c1e48198c7509405d4dc74e9f5ec67e1fa58f05e13"
+        },
+        {
+          "label": "getCode L91",
+          "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/common/CaptchaController.java",
+          "symbol": "getCode",
+          "line": 91,
+          "sha256": "2f17148f4f5c965760483988bd4b0d1f84f3b365ec96e1d2d29edd8f12de824a"
+        }
+      ]
+    },
+    {
+      "id": "p2-09",
+      "question": "如何从 Redis 一次读取完整缓存列表？",
+      "title": "如何从 Redis 一次读取完整缓存列表？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "range 0到-1",
+      "targets": [
+        {
+          "label": "getCacheList L154",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/core/redis/RedisCache.java",
+          "symbol": "getCacheList",
+          "line": 154,
+          "sha256": "cd3683f75b9649b53ada60c8e08eb0a48a27d6af294413f67446d862f183fafe"
+        }
+      ]
+    },
+    {
+      "id": "p2-10",
+      "question": "批量删除缓存时返回成功的判断条件是什么？",
+      "title": "批量删除缓存时返回成功的判断条件是什么？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "删除数大于0",
+      "targets": [
+        {
+          "label": "deleteObject L130",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/core/redis/RedisCache.java",
+          "symbol": "deleteObject",
+          "line": 130,
+          "sha256": "6311e8932a96d54fdd0ffb32dbba584ac7e7253d5b12b908538e9a231b7abb19"
+        }
+      ]
+    },
+    {
+      "id": "p2-11",
+      "question": "RedisCache 取整个 Map 和只取多个字段各用哪个操作？",
+      "title": "RedisCache 取整个 Map 和只取多个字段各用",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "entries和multiGet",
+      "targets": [
+        {
+          "label": "getCacheMap L207",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/core/redis/RedisCache.java",
+          "symbol": "getCacheMap",
+          "line": 207,
+          "sha256": "fcbb6d8b90cc133304d5158e41f11d7bc62bcfcc1b85894fa3f33fce2fb8ccfe"
+        },
+        {
+          "label": "getMultiCacheMapValue L244",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/core/redis/RedisCache.java",
+          "symbol": "getMultiCacheMapValue",
+          "line": 244,
+          "sha256": "60b2f55dcce93e9336629abce18fb396ad3bbac25b1afe11ca2cdb5db7d40f86"
+        }
+      ]
+    },
+    {
+      "id": "p2-12",
+      "question": "DateUtils 日期目录和紧凑日期串分别用什么格式？",
+      "title": "DateUtils 日期目录和紧凑日期串分别用什么格式？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "yyyy/MM/dd和yyyyMMdd",
+      "targets": [
+        {
+          "label": "datePath L100",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/utils/DateUtils.java",
+          "symbol": "datePath",
+          "line": 100,
+          "sha256": "8bb3264f6e19d11de065fd45604ee0f5fda1344ac85e2f74d41742b2edae59fe"
+        },
+        {
+          "label": "dateTime L109",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/utils/DateUtils.java",
+          "symbol": "dateTime",
+          "line": 109,
+          "sha256": "e1220925cfa818fe5886ad7d8f21a65544e6e215f202796bfb4c019e9cde7f46"
+        }
+      ]
+    },
+    {
+      "id": "p2-13",
+      "question": "日期解析 parseDate 不匹配预设模式会怎样？",
+      "title": "日期解析 parseDate 不匹配预设模式会怎样？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "返回null",
+      "targets": [
+        {
+          "label": "parseDate L123",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/utils/DateUtils.java",
+          "symbol": "parseDate",
+          "line": 123,
+          "sha256": "e1d7e3460d4e06e893ba876377b7ff5106c76451eb51f8ae0633045739c15b4d"
+        },
+        {
+          "label": "parseDate L127",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/utils/DateUtils.java",
+          "symbol": "parseDate",
+          "line": 127,
+          "sha256": "4ad2292cb6c5c2d31325739acfa4452421493ab7819e55fbaef0c55ac99bab33"
+        }
+      ]
+    },
+    {
+      "id": "p2-14",
+      "question": "differentDaysByMillisecond 会返回负天数吗？",
+      "title": "differentDaysByMillisecond 会",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "取绝对值",
+      "targets": [
+        {
+          "label": "differentDaysByMillisecond L145",
+          "path": "ruoyi-common/src/main/java/com/ruoyi/common/utils/DateUtils.java",
+          "symbol": "differentDaysByMillisecond",
+          "line": 145,
+          "sha256": "6ab655b4c782c66805fc901af088329a9a019b1fae414a9632bcbf9f5bd608fe"
+        }
+      ]
+    },
+    {
+      "id": "p2-15",
+      "question": "按 IP 限流时，getCombineKey 怎么拼接请求地址与目标方法？",
+      "title": "按 IP 限流时，getCombineKey 怎么拼接请",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "IP、类名和方法",
+      "targets": [
+        {
+          "label": "getCombineKey L79",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/aspectj/RateLimiterAspect.java",
+          "symbol": "getCombineKey",
+          "line": 79,
+          "sha256": "8bc01d91ae11c15fb1f2e041b86e15f78aca47e1a7f49c0d8ffa04b1b9e21397"
+        },
+        {
+          "label": "getCombineKey L81",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/aspectj/RateLimiterAspect.java",
+          "symbol": "getCombineKey",
+          "line": 81,
+          "sha256": "4bb9fe789b363207d1db014e64e922523b0bb2a65dd81e787688bc7083821cc9"
+        },
+        {
+          "label": "getCombineKey L86",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/aspectj/RateLimiterAspect.java",
+          "symbol": "getCombineKey",
+          "line": 86,
+          "sha256": "34df65e60c66905f589429a5bdc22fdd03601c44aacc3c77a8f87c5f5902a440"
+        }
+      ]
+    },
+    {
+      "id": "p2-16",
+      "question": "登录态剩余时间达到刷新阈值时如何续期并更新缓存？",
+      "title": "登录态剩余时间达到刷新阈值时如何续期并更新缓存？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "小于等于阈值，刷新分钟级缓存",
+      "targets": [
+        {
+          "label": "verifyToken L142",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/web/service/TokenService.java",
+          "symbol": "verifyToken",
+          "line": 142,
+          "sha256": "0e32d1f9bda53fc23eba90825f0316f7eef982d1ea37238ce327a82c3ae71c98"
+        },
+        {
+          "label": "verifyToken L144",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/web/service/TokenService.java",
+          "symbol": "verifyToken",
+          "line": 144,
+          "sha256": "29f69a129b7e742d00b1387d6211e781174f4c0071221ea07a534386d9344766"
+        },
+        {
+          "label": "refreshToken L159",
+          "path": "ruoyi-framework/src/main/java/com/ruoyi/framework/web/service/TokenService.java",
+          "symbol": "refreshToken",
+          "line": 159,
+          "sha256": "a36182e431e51a26b7557a987f89da6ea0410425680c56e63c509cd735cbe25f"
+        }
+      ]
+    },
+    {
+      "id": "p2-17",
+      "question": "定时任务服务初始化是增量加载还是清空后重建？",
+      "title": "定时任务服务初始化是增量加载还是清空后重建？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "先清空再加载全部",
+      "targets": [
+        {
+          "label": "init L40",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "init",
+          "line": 40,
+          "sha256": "0fa4f8648d0949ff478d02aca9a1f97558779c2471bab75e959db7daf3ecad21"
+        },
+        {
+          "label": "init L41",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "init",
+          "line": 41,
+          "sha256": "381765195fc15ede4d7c30640adc85fefaa69d163b42ec6d1f549be861c7a82e"
+        },
+        {
+          "label": "init L44",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "init",
+          "line": 44,
+          "sha256": "db5293bed3a1cec54bc98e6c753759db6cd7ef4693041b15f854bb803ac510f9"
+        }
+      ]
+    },
+    {
+      "id": "p2-18",
+      "question": "恢复调度任务时何时调用 resumeJob？",
+      "title": "恢复调度任务时何时调用 resumeJob？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "更新行数大于0",
+      "targets": [
+        {
+          "label": "resumeJob L105",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "resumeJob",
+          "line": 105,
+          "sha256": "8a32849546aa20f1cd7b19d7017ec354a7d68278d70e13e53be542d93c341ff4"
+        },
+        {
+          "label": "resumeJob L107",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "resumeJob",
+          "line": 107,
+          "sha256": "c77b65bebaf750fd0858915282936afe343fa7a937d81f61a9528c61c4e3f810"
+        }
+      ]
+    },
+    {
+      "id": "p2-19",
+      "question": "删除定时任务时如何决定是否调用 scheduler.deleteJob？",
+      "title": "删除定时任务时如何决定是否调用 scheduler.de",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "更新行数大于0",
+      "targets": [
+        {
+          "label": "deleteJob L124",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "deleteJob",
+          "line": 124,
+          "sha256": "8a32849546aa20f1cd7b19d7017ec354a7d68278d70e13e53be542d93c341ff4"
+        },
+        {
+          "label": "deleteJob L126",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "deleteJob",
+          "line": 126,
+          "sha256": "cf5ea5573c628106d10d0cda82e0a49aab1b8a632660f5532b288f7f9fef4090"
+        }
+      ]
+    },
+    {
+      "id": "p2-20",
+      "question": "手动运行任务之前会先检查调度器中是否存在吗？",
+      "title": "手动运行任务之前会先检查调度器中是否存在吗？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "checkExists后触发",
+      "targets": [
+        {
+          "label": "run L187",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "run",
+          "line": 187,
+          "sha256": "cdd9c6040e75682cd3b758a3a4e5671c3274ceca9bf3493911d4cd676d76a60b"
+        },
+        {
+          "label": "run L190",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "run",
+          "line": 190,
+          "sha256": "0db67dd6f60f0a5e22e594194f14323b1c55610c79e46f7c8c64e034c4bbd396"
+        }
+      ]
+    },
+    {
+      "id": "p2-21",
+      "question": "定时任务的 Cron 表达式交给哪个方法校验？",
+      "title": "定时任务的 Cron 表达式交给哪个方法校验？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "CronUtils.isValid",
+      "targets": [
+        {
+          "label": "checkCronExpressionIsValid L259",
+          "path": "ruoyi-quartz/src/main/java/com/ruoyi/quartz/service/impl/SysJobServiceImpl.java",
+          "symbol": "checkCronExpressionIsValid",
+          "line": 259,
+          "sha256": "61ba65d8c1385615cb31ef13562e18c3fee76d3f937494d9636994e8083cb82e"
+        }
+      ]
+    },
+    {
+      "id": "p2-22",
+      "question": "修改参数键名时，新旧缓存分别怎样维护？",
+      "title": "修改参数键名时，新旧缓存分别怎样维护？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "删旧，更新成功后写新",
+      "targets": [
+        {
+          "label": "updateConfig L135",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "updateConfig",
+          "line": 135,
+          "sha256": "e4e436e144106dd4592b636f9a62aa7eb5cbcd492238fdbbee5dc9eb210069b3"
+        },
+        {
+          "label": "updateConfig L137",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "updateConfig",
+          "line": 137,
+          "sha256": "a6a2e82eb3a8d4844222e10f96be5d07eae88f0a3f946a8fde78db580facc0f5"
+        },
+        {
+          "label": "updateConfig L143",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "updateConfig",
+          "line": 143,
+          "sha256": "a7038ef40e26e099b9e56702856af9ae8ead45841c81bd4bee9805e679b6bf10"
+        }
+      ]
+    },
+    {
+      "id": "p2-23",
+      "question": "清空系统参数缓存时如何确定待删除的键？",
+      "title": "清空系统参数缓存时如何确定待删除的键？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "前缀通配",
+      "targets": [
+        {
+          "label": "clearConfigCache L187",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "clearConfigCache",
+          "line": 187,
+          "sha256": "26c44393c90a89e0f961d736214e93f49b6dbb643fde8cab5df0bcf86aa0f547"
+        },
+        {
+          "label": "clearConfigCache L188",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "clearConfigCache",
+          "line": 188,
+          "sha256": "0e7217cb2a5a3854bdb7286877f8240c45f79284f189e7eed6845a79671ea11f"
+        }
+      ]
+    },
+    {
+      "id": "p2-24",
+      "question": "配置键唯一性校验如何排除当前记录？",
+      "title": "配置键唯一性校验如何排除当前记录？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "ID不同才冲突",
+      "targets": [
+        {
+          "label": "checkConfigKeyUnique L212",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "checkConfigKeyUnique",
+          "line": 212,
+          "sha256": "3f48324b5b1276e94b76cdc217bec6b5e6ef1d35427f3b52d3f27af161fa2cd7"
+        },
+        {
+          "label": "checkConfigKeyUnique L214",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "checkConfigKeyUnique",
+          "line": 214,
+          "sha256": "ed313c581979cae8484204098e836b58932d5fb87a3479df29135042879688c9"
+        }
+      ]
+    },
+    {
+      "id": "p2-25",
+      "question": "构造系统参数缓存键时拼接什么前缀？",
+      "title": "构造系统参数缓存键时拼接什么前缀？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "SYS_CONFIG_KEY",
+      "targets": [
+        {
+          "label": "getCacheKey L227",
+          "path": "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysConfigServiceImpl.java",
+          "symbol": "getCacheKey",
+          "line": 227,
+          "sha256": "21f81529df4e8362362aa44c4497bfb0b4385594f2ee877bf05786c398f01ed4"
+        }
+      ]
+    }
+  ]
+}

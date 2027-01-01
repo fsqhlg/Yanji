@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass
 
-from . import engine
+from . import adaptive, engine
 from .branches import OPERATIONS
 from .investigation_tools import Toolbox
 from .verification import reference_notes
@@ -260,6 +260,24 @@ def plan(run):
         evidence = _pick_evidence(steps)
         if not evidence:
             raise engine.ModelError("未找到可以逐行核对的证据。请指定方法或换用具体的标识符。")
+        if run.get("route") in ("direct", "investigate"):
+            prompt, evidence = adaptive.compact(start, steps, evidence, run.get("report_retry"))
+            return Request(
+                prompt + reference_notes(evidence),
+                engine.obj(
+                    answer=engine.STR,
+                    findings=engine.arr(
+                        engine.obj(
+                            text=engine.STR, citations=engine.arr(engine.options(*evidence), 1, 5)
+                        ),
+                        1,
+                        5,
+                    ),
+                    limitations=engine.STR,
+                ),
+                1000,
+                evidence,
+            )
         ordered = sorted(evidence.items(), key=lambda pair: (pair[1]["ref"], pair[1]["line"]))
         lines = "\n".join(f"{key} {a['quote'].strip()}" for key, a in ordered)
         schema = engine.obj(

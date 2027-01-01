@@ -319,6 +319,27 @@ class InvestigationAPI(unittest.TestCase):
         with self.assertRaises(deepseek.InvalidOutput):
             parse(refs)
 
+    def test_adaptive_direct_preview_and_retry_preserve_scope(self):
+        os.environ["DEEPSEEK_API_KEY"] = KEY
+        self.responses = [dict(report("E1"), answer="会。实际上不会触发。"), report("E1")]
+        state = self.start(
+            question="relay 在 ready 时做什么？", ref="", strategy="adaptive", model=MODEL, max_calls=4
+        )
+        self.assertEqual(state["route"], "direct")
+        self.assertNotIn("private-focus", str(state["preview"]))
+        self.control(state, "confirm")
+        retry = self.wait("preview")
+        self.assertEqual(len(self.cloud), 1)
+        self.assertEqual(retry["calls"], 1)
+        self.assertIsNone(retry["report"])
+        self.control(retry, "confirm")
+        done = self.wait()
+        self.assertEqual(done["calls"], 2)
+        self.assertEqual(self.cloud, [state["preview"], retry["preview"]])
+        self.assertEqual(
+            done["report"]["findings"][0]["anchors"][0], state["steps"][1]["anchors"][0]
+        )
+
     def test_cloud_two_approvals_exact_bodies_no_secrets(self):
         self.responses = [choice(), report(f"{self.ref}:4")]
         first = self.start(model=MODEL)

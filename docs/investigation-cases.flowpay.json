@@ -1,0 +1,652 @@
+{
+  "repo": "fsqhlg/FlowPay",
+  "sha": "4ca055a148a519c0f524438d3637cb0c5ea21e7d",
+  "cases": [
+    {
+      "id": "p1-01",
+      "question": "Agent 什么时候必须停止调用工具、直接作答？模型和工具两种额度都要考虑。",
+      "title": "Agent 什么时候必须停止调用工具、直接作答？模型和工",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "最后一次模型调用或工具耗尽且不可扩展",
+      "targets": [
+        {
+          "label": "must_answer L50",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "must_answer",
+          "line": 50,
+          "sha256": "222dedd6c83dfa450242480bb9fe3ae0f32e931e9acfaa29cfc45c2dfd07fa3f"
+        },
+        {
+          "label": "must_answer L52",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "must_answer",
+          "line": 52,
+          "sha256": "d9e3f46e31c235729d78bad5c70d4c8aa44f8469cb460e98e9ae9847a1bcec0a"
+        }
+      ]
+    },
+    {
+      "id": "p1-02",
+      "question": "知识库 search 在生成查询向量前，如何检查集合状态、向量空间和 limit？",
+      "title": "知识库 search 在生成查询向量前，如何检查集合状态",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "ready、同空间、整数1至100",
+      "targets": [
+        {
+          "label": "search L80",
+          "path": "backend/src/flowpay/core/knowledge/client.py",
+          "symbol": "search",
+          "line": 80,
+          "sha256": "17bf1514e376f454572e01a9695583df124762d58899304a0ad685527d9f6323"
+        },
+        {
+          "label": "search L82",
+          "path": "backend/src/flowpay/core/knowledge/client.py",
+          "symbol": "search",
+          "line": 82,
+          "sha256": "ae4614553bb5d40f5538c59aae04b36ce4e1d2afbf507b739210b3da6ff5e364"
+        },
+        {
+          "label": "search L86",
+          "path": "backend/src/flowpay/core/knowledge/client.py",
+          "symbol": "search",
+          "line": 86,
+          "sha256": "e6096b05d2a1326f9b0979fd51cd35ba87070a080daf445492384c761ca6f9de"
+        }
+      ]
+    },
+    {
+      "id": "p1-03",
+      "question": "S4 用户改了查询范围后，discard_out_of_scope 会保留哪些旧条件，移除哪些？",
+      "title": "S4 用户改了查询范围后，discard_out_of_",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "范围变化才移除旧的非范围且本轮未重给的字段",
+      "targets": [
+        {
+          "label": "discard_out_of_scope L168",
+          "path": "backend/src/flowpay/workflows/s4.py",
+          "symbol": "discard_out_of_scope",
+          "line": 168,
+          "sha256": "f2e45a1c5726a7b3185b48e44c45ab1f0c50a56c8b0bd7e8568e9d087121c48e"
+        },
+        {
+          "label": "discard_out_of_scope L172",
+          "path": "backend/src/flowpay/workflows/s4.py",
+          "symbol": "discard_out_of_scope",
+          "line": 172,
+          "sha256": "2022b5bf0982a053b755533af88b2f793395ac7a60884e7da3973a8ef599b44c"
+        },
+        {
+          "label": "discard_out_of_scope L173",
+          "path": "backend/src/flowpay/workflows/s4.py",
+          "symbol": "discard_out_of_scope",
+          "line": 173,
+          "sha256": "8ce899c4999e646b2f5923c124da7c73177c9e9034d0e48888d6635fe30a2a0f"
+        }
+      ]
+    },
+    {
+      "id": "p1-04",
+      "question": "检索对比实验中，同一个文档超过 per_doc 的片段还可能进入最终 top k 吗？",
+      "title": "检索对比实验中，同一个文档超过 per_doc 的片段还",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "优先配额内，再用剩余补齐",
+      "targets": [
+        {
+          "label": "select L23",
+          "path": "experiments/retrieval/compare.py",
+          "symbol": "select",
+          "line": 23,
+          "sha256": "6cf5eec9974da92128e7e178c1cc038f9847a19df454bf127ea324aea393e271"
+        },
+        {
+          "label": "select L27",
+          "path": "experiments/retrieval/compare.py",
+          "symbol": "select",
+          "line": 27,
+          "sha256": "9c2396828eec3726e7c12e93c3b9cb070ec2d08aa089ff28aecae4996f8d3f7a"
+        }
+      ]
+    },
+    {
+      "id": "p1-05",
+      "question": "Markdown 切分时，代码块里的标题会开新章节吗？围栏怎样才算结束？",
+      "title": "Markdown 切分时，代码块里的标题会开新章节吗？围",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "围栏内不切分，同字符足长且尾部无正文",
+      "targets": [
+        {
+          "label": "section_ranges L63",
+          "path": "backend/src/flowpay/core/knowledge/documents.py",
+          "symbol": "section_ranges",
+          "line": 63,
+          "sha256": "cb41586342f858af8493a6fcf5cce4a34bbe01371e88c7e1ede1688e5b26909b"
+        },
+        {
+          "label": "section_ranges L64",
+          "path": "backend/src/flowpay/core/knowledge/documents.py",
+          "symbol": "section_ranges",
+          "line": 64,
+          "sha256": "7e34d317409fd3ce734976b8beb962ba98819893f519e020c8bc24f11ad07a8c"
+        },
+        {
+          "label": "section_ranges L66",
+          "path": "backend/src/flowpay/core/knowledge/documents.py",
+          "symbol": "section_ranges",
+          "line": 66,
+          "sha256": "034b53c70b504719db2463bef99d4f397a631d45552022f4668239b13ec5cf23"
+        }
+      ]
+    },
+    {
+      "id": "p1-06",
+      "question": "extend 能不能降低已经配置的调用上限？",
+      "title": "extend 能不能降低已经配置的调用上限？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "任一降低抛ValueError",
+      "targets": [
+        {
+          "label": "extend L64",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "extend",
+          "line": 64,
+          "sha256": "35756eb84d1dfaf6a97902d9c2b8df41148dd088a6513ad16538c21d942a13a0"
+        },
+        {
+          "label": "extend L65",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "extend",
+          "line": 65,
+          "sha256": "fcd637b1b578905fa98efdfb161bddb9d80c8067e39f3d1e83157f52ea84e627"
+        }
+      ]
+    },
+    {
+      "id": "p1-07",
+      "question": "spend_model_call 在额度耗尽后还会记一次吗？",
+      "title": "spend_model_call 在额度耗尽后还会记一次",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "先检查再递增",
+      "targets": [
+        {
+          "label": "spend_model_call L70",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "spend_model_call",
+          "line": 70,
+          "sha256": "75738475b62ddbc159b0d28c6d14c1163ec51a946359130631c2ba62024272eb"
+        },
+        {
+          "label": "spend_model_call L71",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "spend_model_call",
+          "line": 71,
+          "sha256": "d3acff1f3e44dcd247f8dd2e7b06e8ec0b2b0ca0b5cf1145853356c308444d47"
+        },
+        {
+          "label": "spend_model_call L72",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "spend_model_call",
+          "line": 72,
+          "sha256": "59fcb4725e43e2e5e4dc1433353b2ebbed25242da0a0e8d5c59521780dc63505"
+        }
+      ]
+    },
+    {
+      "id": "p1-08",
+      "question": "tools_available 如何受最后一次模型调用限制？",
+      "title": "tools_available 如何受最后一次模型调用限",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "must_answer时不提供工具",
+      "targets": [
+        {
+          "label": "tools_available L56",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "tools_available",
+          "line": 56,
+          "sha256": "1c08baeed5d9aa60a19b1b42acce1cd0ee4572d774593ea2a39da0fd5e47e923"
+        },
+        {
+          "label": "must_answer L50",
+          "path": "backend/src/flowpay/core/agent/budget.py",
+          "symbol": "must_answer",
+          "line": 50,
+          "sha256": "222dedd6c83dfa450242480bb9fe3ae0f32e931e9acfaa29cfc45c2dfd07fa3f"
+        }
+      ]
+    },
+    {
+      "id": "p1-09",
+      "question": "强制收尾时 think 如何调整系统消息和可用工具？",
+      "title": "强制收尾时 think 如何调整系统消息和可用工具？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "追加CLOSING并传空列表",
+      "targets": [
+        {
+          "label": "think L136",
+          "path": "backend/src/flowpay/core/agent/turn.py",
+          "symbol": "think",
+          "line": 136,
+          "sha256": "226157c0ae3fcb95ba613407beaf03204f806e02aac0a420f1096f7821dc35cf"
+        },
+        {
+          "label": "think L141",
+          "path": "backend/src/flowpay/core/agent/turn.py",
+          "symbol": "think",
+          "line": 141,
+          "sha256": "db0d3af2f5538f9ced595401f77f58f4d7312e7975676b9b3e822913df6c482e"
+        }
+      ]
+    },
+    {
+      "id": "p1-10",
+      "question": "disputed 遇到未知记录编号时，预算对纠错有何影响？",
+      "title": "disputed 遇到未知记录编号时，预算对纠错有何影响",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "没预算或必须回答则不继续",
+      "targets": [
+        {
+          "label": "disputed L178",
+          "path": "backend/src/flowpay/core/agent/turn.py",
+          "symbol": "disputed",
+          "line": 178,
+          "sha256": "591541a72e8016d4244d2750e9ad01f296ac79a6d84806c950f502c5bc836af1"
+        },
+        {
+          "label": "disputed L179",
+          "path": "backend/src/flowpay/core/agent/turn.py",
+          "symbol": "disputed",
+          "line": 179,
+          "sha256": "6ef6a90710a7769fe20e9909570eccfc71c0c118c8b998f3491316604dadde86"
+        }
+      ]
+    },
+    {
+      "id": "p1-11",
+      "question": "Turn 搜索与整篇阅读结果分别加入哪个集合？",
+      "title": "Turn 搜索与整篇阅读结果分别加入哪个集合？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "都加入retrieved",
+      "targets": [
+        {
+          "label": "search L187",
+          "path": "backend/src/flowpay/core/agent/turn.py",
+          "symbol": "search",
+          "line": 187,
+          "sha256": "e1271bafe003ae93333208b7b7159edd2f1388eb99d2934eb3b40f5ad9ef57eb"
+        },
+        {
+          "label": "read L191",
+          "path": "backend/src/flowpay/core/agent/turn.py",
+          "symbol": "read",
+          "line": 191,
+          "sha256": "bc1696584294c5f01607903bf128d0a987eec6bf26d32994064f687f607c945a"
+        }
+      ]
+    },
+    {
+      "id": "p1-12",
+      "question": "accept 如何区分正常回答与预算终止？",
+      "title": "accept 如何区分正常回答与预算终止？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "根据forced",
+      "targets": [
+        {
+          "label": "accept L199",
+          "path": "backend/src/flowpay/core/agent/turn.py",
+          "symbol": "accept",
+          "line": 199,
+          "sha256": "f5b2d89af6d6e1a8ec1ceb9a90e1749d8cd6b3fa797734b407fa71c9d68b1fec"
+        }
+      ]
+    },
+    {
+      "id": "p1-13",
+      "question": "embed_pending 如何批量取得向量和提交保存工作？",
+      "title": "embed_pending 如何批量取得向量和提交保存工",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "批量embed后交给线程",
+      "targets": [
+        {
+          "label": "embed_pending L43",
+          "path": "backend/src/flowpay/core/knowledge/client.py",
+          "symbol": "embed_pending",
+          "line": 43,
+          "sha256": "9cbbf7ac920f174b04350da9b654cf937e29e3e3dd5baff5e4cc524be29cfc80"
+        },
+        {
+          "label": "embed_pending L44",
+          "path": "backend/src/flowpay/core/knowledge/client.py",
+          "symbol": "embed_pending",
+          "line": 44,
+          "sha256": "13e11ce0eff07e7b99fd387e149d55ed39c8ecb1001b30404e9c37b5e7bde082"
+        }
+      ]
+    },
+    {
+      "id": "p1-14",
+      "question": "知识检索和文档读取取消后分别发什么追踪事件？",
+      "title": "知识检索和文档读取取消后分别发什么追踪事件？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "knowledge.canceled与document.canceled",
+      "targets": [
+        {
+          "label": "search L107",
+          "path": "backend/src/flowpay/core/knowledge/client.py",
+          "symbol": "search",
+          "line": 107,
+          "sha256": "0c76098fa6d4e3dff1f09969a719110bb10432603fb6a0dae296248f2dc1fa80"
+        },
+        {
+          "label": "read_document L137",
+          "path": "backend/src/flowpay/core/knowledge/client.py",
+          "symbol": "read_document",
+          "line": 137,
+          "sha256": "832300600933b2ba6ab8912ef42b2404e53b5c9ee81cd94cae063ae048d1b1e2"
+        }
+      ]
+    },
+    {
+      "id": "p1-15",
+      "question": "parse_document 如何判断 front matter 的起始和闭合？",
+      "title": "parse_document 如何判断 front ma",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "首行分隔符和闭合分隔符",
+      "targets": [
+        {
+          "label": "parse_document L28",
+          "path": "backend/src/flowpay/core/knowledge/documents.py",
+          "symbol": "parse_document",
+          "line": 28,
+          "sha256": "dc70748b9a5d2aed3ab667e7baef6eaadbdcb2d7a4251a4927cd4e3ccfe6fde2"
+        },
+        {
+          "label": "parse_document L31",
+          "path": "backend/src/flowpay/core/knowledge/documents.py",
+          "symbol": "parse_document",
+          "line": 31,
+          "sha256": "b23b4c8bca7f9b5acf105b920a01c338794527444ef762d0014af3da4c2fd281"
+        }
+      ]
+    },
+    {
+      "id": "p1-16",
+      "question": "split_document 对 max_chars 及标题后剩余窗口有何限制？",
+      "title": "split_document 对 max_chars 及",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "128与32",
+      "targets": [
+        {
+          "label": "split_document L82",
+          "path": "backend/src/flowpay/core/knowledge/documents.py",
+          "symbol": "split_document",
+          "line": 82,
+          "sha256": "cb8b459077e5bece22bca777ceff34327ddaa334d3eff5ca503bf75ffeb9e653"
+        },
+        {
+          "label": "split_document L93",
+          "path": "backend/src/flowpay/core/knowledge/documents.py",
+          "symbol": "split_document",
+          "line": 93,
+          "sha256": "e1a7c36ee78257f97d274b2ae617fba8d505a8739fad3837cf1afd9c4ac16bd9"
+        }
+      ]
+    },
+    {
+      "id": "p1-17",
+      "question": "只含标题的章节生成 chunk 吗？",
+      "title": "只含标题的章节生成 chunk 吗？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "跳过",
+      "targets": [
+        {
+          "label": "split_document L89",
+          "path": "backend/src/flowpay/core/knowledge/documents.py",
+          "symbol": "split_document",
+          "line": 89,
+          "sha256": "5584ff27d6970f7772b44ada9fc2de98f144c35902d70295ff7a1277aa5d0804"
+        }
+      ]
+    },
+    {
+      "id": "p1-18",
+      "question": "合并工具调用增量时允许哪些 type？",
+      "title": "合并工具调用增量时允许哪些 type？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "None或function",
+      "targets": [
+        {
+          "label": "_merge_tool_call L66",
+          "path": "backend/src/flowpay/core/llm/chat/stream.py",
+          "symbol": "_merge_tool_call",
+          "line": 66,
+          "sha256": "6080dc21339410c6eb5bfad1bfcae0d442bfae91a531560a8951083e2d5ebdba"
+        },
+        {
+          "label": "_merge_tool_call L67",
+          "path": "backend/src/flowpay/core/llm/chat/stream.py",
+          "symbol": "_merge_tool_call",
+          "line": 67,
+          "sha256": "dc4db1226515d5bfd15555f4c89d2e91ee0961dfc133e6c5462ef871fcce610b"
+        }
+      ]
+    },
+    {
+      "id": "p1-19",
+      "question": "模型流结束没有 finish_reason 怎么处理？",
+      "title": "模型流结束没有 finish_reason 怎么处理？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "RuntimeError",
+      "targets": [
+        {
+          "label": "finish L88",
+          "path": "backend/src/flowpay/core/llm/chat/stream.py",
+          "symbol": "finish",
+          "line": 88,
+          "sha256": "55885514ba5b425b645e964f8e9f4953d9ca6149f67a693aaf430218f0952b82"
+        },
+        {
+          "label": "finish L89",
+          "path": "backend/src/flowpay/core/llm/chat/stream.py",
+          "symbol": "finish",
+          "line": 89,
+          "sha256": "88ab600252eafe8eb2227c308a3e028cbb8a1ca70f923e6030dd38e6a1b790ac"
+        }
+      ]
+    },
+    {
+      "id": "p1-20",
+      "question": "Toolbox 执行未注册的工具会怎样？",
+      "title": "Toolbox 执行未注册的工具会怎样？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "ToolInputError",
+      "targets": [
+        {
+          "label": "_dispatch L94",
+          "path": "backend/src/flowpay/core/tools/toolbox.py",
+          "symbol": "_dispatch",
+          "line": 94,
+          "sha256": "1a8743012ac7485fdd6c2d8c34c3b3cbc06043a4af15165eb6637a75ce436594"
+        },
+        {
+          "label": "_dispatch L95",
+          "path": "backend/src/flowpay/core/tools/toolbox.py",
+          "symbol": "_dispatch",
+          "line": 95,
+          "sha256": "d2e2a9cb860802f79837d4f7513694d878bdee52e3b26ddb36893fcbbacfd2ac"
+        }
+      ]
+    },
+    {
+      "id": "p1-21",
+      "question": "工具注册时如何检查重名？",
+      "title": "工具注册时如何检查重名？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "比较长度，重复报错",
+      "targets": [
+        {
+          "label": "__init__ L31",
+          "path": "backend/src/flowpay/core/tools/toolbox.py",
+          "symbol": "__init__",
+          "line": 31,
+          "sha256": "6c6c78c0c53d24cf3edfe8954b7e6b0d8ddae588563d53d99930ff98c691a2fb"
+        },
+        {
+          "label": "__init__ L32",
+          "path": "backend/src/flowpay/core/tools/toolbox.py",
+          "symbol": "__init__",
+          "line": 32,
+          "sha256": "f4eabfb6a4acde98d22085b015f4be51000b7f92986782dfbd3175f2ed90543b"
+        }
+      ]
+    },
+    {
+      "id": "p1-22",
+      "question": "字符串形式的工具参数如何解析，失败时怎么处理？",
+      "title": "字符串形式的工具参数如何解析，失败时怎么处理？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "JSON对象，ToolInputError",
+      "targets": [
+        {
+          "label": "_dispatch L98",
+          "path": "backend/src/flowpay/core/tools/toolbox.py",
+          "symbol": "_dispatch",
+          "line": 98,
+          "sha256": "991f44997a3cf59e7f36eff0d0efd520ba783c0cdcf47b438926a99a13105fbe"
+        },
+        {
+          "label": "_dispatch L101",
+          "path": "backend/src/flowpay/core/tools/toolbox.py",
+          "symbol": "_dispatch",
+          "line": 101,
+          "sha256": "c592b6b7132219677c266a03025d43f5b616f810f3111d744b636b0d7467a2ff"
+        }
+      ]
+    },
+    {
+      "id": "p1-23",
+      "question": "S4 的 claim 先判断重复还是工具预算？",
+      "title": "S4 的 claim 先判断重复还是工具预算？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "先判重复",
+      "targets": [
+        {
+          "label": "claim L402",
+          "path": "backend/src/flowpay/workflows/s4.py",
+          "symbol": "claim",
+          "line": 402,
+          "sha256": "9f93a13ca5fffb0ce11e44af1aef7cbef089589c1767e8540d4b6777e874aee2"
+        },
+        {
+          "label": "claim L404",
+          "path": "backend/src/flowpay/workflows/s4.py",
+          "symbol": "claim",
+          "line": 404,
+          "sha256": "f770721e3ca508a6b0a296893c4577926d36c58c5294a85f0ad9d801b166f0ca"
+        }
+      ]
+    },
+    {
+      "id": "p1-24",
+      "question": "S4 尚有 pending 的澄清问题时怎么暂停？",
+      "title": "S4 尚有 pending 的澄清问题时怎么暂停？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "使用第一条问题并记录缺失字段",
+      "targets": [
+        {
+          "label": "run L390",
+          "path": "backend/src/flowpay/workflows/s4.py",
+          "symbol": "run",
+          "line": 390,
+          "sha256": "db143336299b5d1e33cb16ffd1395024260512c425f8c38b571d1344b33fc2cf"
+        },
+        {
+          "label": "run L391",
+          "path": "backend/src/flowpay/workflows/s4.py",
+          "symbol": "run",
+          "line": 391,
+          "sha256": "27522878062a5e6f8f9ac5f542ddc50cbbf9edfea71900f4a13e8286cd331cbd"
+        }
+      ]
+    },
+    {
+      "id": "p1-25",
+      "question": "compare 评测入口对 split、qid 和每题候选数量做了哪些检查？",
+      "title": "compare 评测入口对 split、qid 和每题候",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "24和96、唯一、30条",
+      "targets": [
+        {
+          "label": "report L53",
+          "path": "experiments/retrieval/compare.py",
+          "symbol": "report",
+          "line": 53,
+          "sha256": "c5eddbc06e71cee6598ff2f3f863c7f4d07834da59288e5db6ca537cbac3fd65"
+        },
+        {
+          "label": "report L55",
+          "path": "experiments/retrieval/compare.py",
+          "symbol": "report",
+          "line": 55,
+          "sha256": "6a2a13aaeebd6e5cd6af67be0dc3827433dc43be83ae990e3bdcfb2baf88b83a"
+        },
+        {
+          "label": "report L57",
+          "path": "experiments/retrieval/compare.py",
+          "symbol": "report",
+          "line": 57,
+          "sha256": "9598121713efd4463cf343e976303db47ed2d891d1b1b3451971656615d19672"
+        }
+      ]
+    }
+  ]
+}

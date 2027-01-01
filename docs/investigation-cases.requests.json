@@ -1,0 +1,701 @@
+{
+  "repo": "psf/requests",
+  "sha": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+  "cases": [
+    {
+      "id": "p4-01",
+      "question": "Requests 的 Session.get 和 head 默认跟随重定向吗？顶层 head 接口与会话默认一致吗？",
+      "title": "Requests 的 Session.get 和 hea",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "GET默认是，两个HEAD默认否",
+      "targets": [
+        {
+          "label": "get L670",
+          "path": "src/requests/sessions.py",
+          "symbol": "get",
+          "line": 670,
+          "sha256": "801a3e209317dc12a40ea0ebcd400a72c344c06ce0f5471cc1cf6439c8fd7ddd"
+        },
+        {
+          "label": "head L692",
+          "path": "src/requests/sessions.py",
+          "symbol": "head",
+          "line": 692,
+          "sha256": "42128d1d63cf528f819f0318d3ebea3e7e7ca991f3f0a661d9176f8be76fd007"
+        },
+        {
+          "label": "head L113",
+          "path": "src/requests/api.py",
+          "symbol": "head",
+          "line": 113,
+          "sha256": "42128d1d63cf528f819f0318d3ebea3e7e7ca991f3f0a661d9176f8be76fd007"
+        }
+      ]
+    },
+    {
+      "id": "p4-02",
+      "question": "Response.ok 是否仅在 200 时为真？404、500 和 302 怎么判断？",
+      "title": "Response.ok 是否仅在 200 时为真？404",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "调用raise_for_status，404和500假，302真",
+      "targets": [
+        {
+          "label": "ok L872",
+          "path": "src/requests/models.py",
+          "symbol": "ok",
+          "line": 872,
+          "sha256": "214e4167a7439df420201694c4c2d9390f6bfd3ccf90a48266d6d9cdb6ece9e0"
+        },
+        {
+          "label": "ok L874",
+          "path": "src/requests/models.py",
+          "symbol": "ok",
+          "line": 874,
+          "sha256": "e706fa9325ded821b93ed8bde1093c7c1394b3342739239f6f5f848b8ea76eb4"
+        },
+        {
+          "label": "raise_for_status L1161",
+          "path": "src/requests/models.py",
+          "symbol": "raise_for_status",
+          "line": 1161,
+          "sha256": "bd136edd65826d57e0199b02056352535477f05083786a64bf1680300b084b31"
+        },
+        {
+          "label": "raise_for_status L1166",
+          "path": "src/requests/models.py",
+          "symbol": "raise_for_status",
+          "line": 1166,
+          "sha256": "98b0a474c54ef3d77ea050f140dc6a41af01656d466c19a1af1f4d8b7d29a730"
+        }
+      ]
+    },
+    {
+      "id": "p4-03",
+      "question": "rebuild_method 在 301、302 和 303 时如何处理 POST 和 HEAD？",
+      "title": "rebuild_method 在 301、302 和 3",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "301仅POST改GET，302与303非HEAD改GET",
+      "targets": [
+        {
+          "label": "rebuild_method L379",
+          "path": "src/requests/sessions.py",
+          "symbol": "rebuild_method",
+          "line": 379,
+          "sha256": "a4dbd4c22d26a966e6601f4a626f6965e6c4f5e1d2b6fb6319a57737b678a626"
+        },
+        {
+          "label": "rebuild_method L384",
+          "path": "src/requests/sessions.py",
+          "symbol": "rebuild_method",
+          "line": 384,
+          "sha256": "5ed033a221b6cc6787ec89d063a178d97e46a629d8adfa5d3f999827afa2fe8d"
+        },
+        {
+          "label": "rebuild_method L389",
+          "path": "src/requests/sessions.py",
+          "symbol": "rebuild_method",
+          "line": 389,
+          "sha256": "29564c1fe3a8bfb5f71e1dafc3909c0ec95809017d8449a619a1a038b7a31a98"
+        },
+        {
+          "label": "rebuild_method L390",
+          "path": "src/requests/sessions.py",
+          "symbol": "rebuild_method",
+          "line": 390,
+          "sha256": "fc3c347b8d81396246774cef374677b13e50ce1bda7b6fec9cd47ba736eee43e"
+        }
+      ]
+    },
+    {
+      "id": "p4-04",
+      "question": "dispatch_hook 串联多个回调时，返回 None 会不会覆盖前一个回调的数据？",
+      "title": "dispatch_hook 串联多个回调时，返回 Non",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "仅非None替换",
+      "targets": [
+        {
+          "label": "dispatch_hook L45",
+          "path": "src/requests/hooks.py",
+          "symbol": "dispatch_hook",
+          "line": 45,
+          "sha256": "d1be45aa2fd3cab5fab958c22006ec0186f9e97819a96c6d1ca78256a65a8c56"
+        },
+        {
+          "label": "dispatch_hook L46",
+          "path": "src/requests/hooks.py",
+          "symbol": "dispatch_hook",
+          "line": 46,
+          "sha256": "c01a43dc66935b0db4f57732380c0b678b2095f655ab559bb3b8d618fec952d2"
+        },
+        {
+          "label": "dispatch_hook L47",
+          "path": "src/requests/hooks.py",
+          "symbol": "dispatch_hook",
+          "line": 47,
+          "sha256": "5e30c00eccda810437cc2c2b73c1a63196146576b463b61563f075a12d47befa"
+        }
+      ]
+    },
+    {
+      "id": "p4-05",
+      "question": "HTTPAdapter 发送请求时，timeout 传二元组和单个数值分别怎样影响连接和读取？",
+      "title": "HTTPAdapter 发送请求时，timeout 传二",
+      "ref": "",
+      "split": "test",
+      "probe": true,
+      "rubric": "二元组分开指定，标量同时赋两者",
+      "targets": [
+        {
+          "label": "send L683",
+          "path": "src/requests/adapters.py",
+          "symbol": "send",
+          "line": 683,
+          "sha256": "d717861493717682e017b8c756dcb07d871f3f8c378596ea80266d148cb550e1"
+        },
+        {
+          "label": "send L684",
+          "path": "src/requests/adapters.py",
+          "symbol": "send",
+          "line": 684,
+          "sha256": "62700a62a7152ac66edc75f5ec42f97cd015ef4996f4f1b300eb13de386d9739"
+        },
+        {
+          "label": "send L693",
+          "path": "src/requests/adapters.py",
+          "symbol": "send",
+          "line": 693,
+          "sha256": "5727bf93bc5a77e5b4c9284c1c1b6bb340401fb17c93f768891970c5f70e1ca9"
+        }
+      ]
+    },
+    {
+      "id": "p4-06",
+      "question": "iter_content 在已消费且没有缓存字节时抛什么异常？",
+      "title": "iter_content 在已消费且没有缓存字节时抛什么",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "StreamConsumedError",
+      "targets": [
+        {
+          "label": "iter_content L959",
+          "path": "src/requests/models.py",
+          "symbol": "iter_content",
+          "line": 959,
+          "sha256": "eb6f1008ee5f74403b915860ecda52027e2cf952a126f441a798a9cf06bee0f0"
+        },
+        {
+          "label": "iter_content L960",
+          "path": "src/requests/models.py",
+          "symbol": "iter_content",
+          "line": 960,
+          "sha256": "81bdc2a27a292d8fcf1b81c279d3ca6b1c983bda3a547ead427d6f5c3cf180de"
+        }
+      ]
+    },
+    {
+      "id": "p4-07",
+      "question": "iter_lines 指定 delimiter 和不指定分隔符时如何切行？",
+      "title": "iter_lines 指定 delimiter 和不指定",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "split和splitlines",
+      "targets": [
+        {
+          "label": "iter_lines L1021",
+          "path": "src/requests/models.py",
+          "symbol": "iter_lines",
+          "line": 1021,
+          "sha256": "d97cfdb0027dd50fdf322651a20ce5a171b097ee139a2f0c87fa427d819d974b"
+        },
+        {
+          "label": "iter_lines L1023",
+          "path": "src/requests/models.py",
+          "symbol": "iter_lines",
+          "line": 1023,
+          "sha256": "1d423a1c9ba2cd87110d92558ee662581e269e0791a4113c0f030839bfaaff7b"
+        }
+      ]
+    },
+    {
+      "id": "p4-08",
+      "question": "iter_lines 如何处理跨块半行和末尾未结束行？",
+      "title": "iter_lines 如何处理跨块半行和末尾未结束行？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "拼接pending，尾行最后产出",
+      "targets": [
+        {
+          "label": "iter_lines L1018",
+          "path": "src/requests/models.py",
+          "symbol": "iter_lines",
+          "line": 1018,
+          "sha256": "9a43ed0e653028a462104f7d2ca679461440035b58fb61a5ef97f35b1b7db6fe"
+        },
+        {
+          "label": "iter_lines L1026",
+          "path": "src/requests/models.py",
+          "symbol": "iter_lines",
+          "line": 1026,
+          "sha256": "7db982c58cbdbd1bbac61046f08abe0e9cc43af68a91e4e0f530497b8bf4ae77"
+        },
+        {
+          "label": "iter_lines L1033",
+          "path": "src/requests/models.py",
+          "symbol": "iter_lines",
+          "line": 1033,
+          "sha256": "4d30064c30fa7f0ad7e3283a1cd6010c115954379918e5f6c9e5c61a9fd65ca4"
+        }
+      ]
+    },
+    {
+      "id": "p4-09",
+      "question": "Response.content 对状态码 0 或缺少 raw 怎么处理？正常内容怎样拼接？",
+      "title": "Response.content 对状态码 0 或缺少 ",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "None或拼接字节",
+      "targets": [
+        {
+          "label": "content L1044",
+          "path": "src/requests/models.py",
+          "symbol": "content",
+          "line": 1044,
+          "sha256": "be3c0efbb077e7715f7185835af97f6cc2897c2732012f92d63642246d9d5acd"
+        },
+        {
+          "label": "content L1045",
+          "path": "src/requests/models.py",
+          "symbol": "content",
+          "line": 1045,
+          "sha256": "ed79c2e93f540981f2980768d75c0bed15e81c26c259f5f1e606bc7f753718ee"
+        },
+        {
+          "label": "content L1047",
+          "path": "src/requests/models.py",
+          "symbol": "content",
+          "line": 1047,
+          "sha256": "fa6e2356b562e2f72964ec3812cd0d8b707f4c531e7d26bec56c246c5111bd54"
+        }
+      ]
+    },
+    {
+      "id": "p4-10",
+      "question": "is_redirect 只看状态码吗？",
+      "title": "is_redirect 只看状态码吗？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "还要location头",
+      "targets": [
+        {
+          "label": "is_redirect L882",
+          "path": "src/requests/models.py",
+          "symbol": "is_redirect",
+          "line": 882,
+          "sha256": "2e3eeacfebb939a6554047be425d30aa5cb6b6a0dbc84948e71fc5ac4d925c1a"
+        }
+      ]
+    },
+    {
+      "id": "p4-11",
+      "question": "永久重定向如何判定，除了 Location 还要哪些状态？",
+      "title": "永久重定向如何判定，除了 Location 还要哪些状态",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "301或308",
+      "targets": [
+        {
+          "label": "is_permanent_redirect L887",
+          "path": "src/requests/models.py",
+          "symbol": "is_permanent_redirect",
+          "line": 887,
+          "sha256": "e3bf86d6fc3f2ed06533a074edf9a606f841921b6faaa503455e361de709e78c"
+        },
+        {
+          "label": "is_permanent_redirect L888",
+          "path": "src/requests/models.py",
+          "symbol": "is_permanent_redirect",
+          "line": 888,
+          "sha256": "66b5d2f8e7466d09a685d1722502bd2dd41fb565a380580604f738f910ee772d"
+        },
+        {
+          "label": "is_permanent_redirect L889",
+          "path": "src/requests/models.py",
+          "symbol": "is_permanent_redirect",
+          "line": 889,
+          "sha256": "c791b163fba8e01e4bfdbc0265c502f66b081028e6f970c210fb094c8509bc26"
+        }
+      ]
+    },
+    {
+      "id": "p4-12",
+      "question": "prepare_body 何时选择 JSON 序列化，非法值怎么处理？",
+      "title": "prepare_body 何时选择 JSON 序列化，非",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "data假且json非空对象引用，InvalidJSONError",
+      "targets": [
+        {
+          "label": "prepare_body L589",
+          "path": "src/requests/models.py",
+          "symbol": "prepare_body",
+          "line": 589,
+          "sha256": "e8d12e29f21da78e72f36e6dc975c51983a851cdfa53375dfa3e0d906b95755d"
+        },
+        {
+          "label": "prepare_body L597",
+          "path": "src/requests/models.py",
+          "symbol": "prepare_body",
+          "line": 597,
+          "sha256": "0f89b1d868252abf9c96f9c4a0930d36b5309ef5d215884052cc44f7cdafcb93"
+        }
+      ]
+    },
+    {
+      "id": "p4-13",
+      "question": "准备请求体会覆盖调用方已指定的 Content-Type 吗？",
+      "title": "准备请求体会覆盖调用方已指定的 Content-Type",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "未设置时才补",
+      "targets": [
+        {
+          "label": "prepare_body L650",
+          "path": "src/requests/models.py",
+          "symbol": "prepare_body",
+          "line": 650,
+          "sha256": "017abf4d3e2538905e1ff3db33db20e313ed5710ef09067fcbb2fc55ceb29554"
+        }
+      ]
+    },
+    {
+      "id": "p4-14",
+      "question": "Response.links 中没有 rel 时可以拿什么做键？",
+      "title": "Response.links 中没有 rel 时可以拿什",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "url",
+      "targets": [
+        {
+          "label": "links L1139",
+          "path": "src/requests/models.py",
+          "symbol": "links",
+          "line": 1139,
+          "sha256": "75e4dd3fcc70d1712b98b4da24e18e545936e1f1ca8626e8c4cbfe0b4ada33af"
+        },
+        {
+          "label": "links L1141",
+          "path": "src/requests/models.py",
+          "symbol": "links",
+          "line": 1141,
+          "sha256": "d97d45cbbd6dc58f31ed9bce2dada76cc492995eaa40aff8e2a512a2e8fc96d6"
+        }
+      ]
+    },
+    {
+      "id": "p4-15",
+      "question": "raise_for_status 遇到字节类型的 reason 怎么解码？",
+      "title": "raise_for_status 遇到字节类型的 rea",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "utf8失败转iso-8859-1",
+      "targets": [
+        {
+          "label": "raise_for_status L1155",
+          "path": "src/requests/models.py",
+          "symbol": "raise_for_status",
+          "line": 1155,
+          "sha256": "4b76c6233b8317f7eff484ae1007f5523a134c32568e1933c783ae096215a421"
+        },
+        {
+          "label": "raise_for_status L1157",
+          "path": "src/requests/models.py",
+          "symbol": "raise_for_status",
+          "line": 1157,
+          "sha256": "424e35da23ef6b91c388886f763b5f1120a503cd39a1ed647a9ca3c168a1624e"
+        }
+      ]
+    },
+    {
+      "id": "p4-16",
+      "question": "响应文本解析 JSON 失败时如何包装解码错误？",
+      "title": "响应文本解析 JSON 失败时如何包装解码错误？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "RequestsJSONDecodeError",
+      "targets": [
+        {
+          "label": "json L1121",
+          "path": "src/requests/models.py",
+          "symbol": "json",
+          "line": 1121,
+          "sha256": "cf910eea0d43fa0639f8a5d6497becb37661d6e92c94d8859ade7abc148c49ea"
+        },
+        {
+          "label": "json L1125",
+          "path": "src/requests/models.py",
+          "symbol": "json",
+          "line": 1125,
+          "sha256": "f1f1e44b88941ddb222f2eb3ce14fcd4e52860696ffabba662af44b0a7721e44"
+        }
+      ]
+    },
+    {
+      "id": "p4-17",
+      "question": "resolve_redirects 在何时报告重定向次数超限？",
+      "title": "resolve_redirects 在何时报告重定向次数",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "历史长度大于等于上限",
+      "targets": [
+        {
+          "label": "resolve_redirects L216",
+          "path": "src/requests/sessions.py",
+          "symbol": "resolve_redirects",
+          "line": 216,
+          "sha256": "809269144bba8a85d52f13771b55924d1120719e240206dd7d3cb12765ccd696"
+        },
+        {
+          "label": "resolve_redirects L217",
+          "path": "src/requests/sessions.py",
+          "symbol": "resolve_redirects",
+          "line": 217,
+          "sha256": "104c93af1f6b8307faddcfa1519a3bf3f9a1472c2b4fcfe967ca2676b5f72e52"
+        }
+      ]
+    },
+    {
+      "id": "p4-18",
+      "question": "Session.send 给响应记录的 elapsed 是什么类型，如何计算？",
+      "title": "Session.send 给响应记录的 elapsed ",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "时钟差转timedelta",
+      "targets": [
+        {
+          "label": "send L787",
+          "path": "src/requests/sessions.py",
+          "symbol": "send",
+          "line": 787,
+          "sha256": "32d47d864db8c75e77ba777799dc54c73d8127938b5c00dba440fb472ff18088"
+        },
+        {
+          "label": "send L788",
+          "path": "src/requests/sessions.py",
+          "symbol": "send",
+          "line": 788,
+          "sha256": "21c21e644cf38d2abc054f7400b6ae61ffcfef21bc6144f7174f852e3fb711b5"
+        }
+      ]
+    },
+    {
+      "id": "p4-19",
+      "question": "重定向完成后怎样区分最终响应和 history？",
+      "title": "重定向完成后怎样区分最终响应和 history？",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "初始插入，末个弹出，剩余历史",
+      "targets": [
+        {
+          "label": "send L812",
+          "path": "src/requests/sessions.py",
+          "symbol": "send",
+          "line": 812,
+          "sha256": "83dfbfa3301ac21f7982ac2e79110a9d036f983a86cb70d9d24376344b53eb19"
+        },
+        {
+          "label": "send L814",
+          "path": "src/requests/sessions.py",
+          "symbol": "send",
+          "line": 814,
+          "sha256": "c69a8d6c6ddcf401ef2ea4c43f0aceffe36b8f195f50fa92dd5b2bec5e56ea53"
+        },
+        {
+          "label": "send L815",
+          "path": "src/requests/sessions.py",
+          "symbol": "send",
+          "line": 815,
+          "sha256": "0f843e7d49deecfdd53f660088357408c0bdc161929200340e5d33025800fd98"
+        }
+      ]
+    },
+    {
+      "id": "p4-20",
+      "question": "get_adapter 选取连接适配器时区分大小写吗，找不到怎么办？",
+      "title": "get_adapter 选取连接适配器时区分大小写吗，找",
+      "ref": "",
+      "split": "test",
+      "probe": false,
+      "rubric": "忽略大小写，InvalidSchema",
+      "targets": [
+        {
+          "label": "get_adapter L877",
+          "path": "src/requests/sessions.py",
+          "symbol": "get_adapter",
+          "line": 877,
+          "sha256": "68509981c6f109c14ae856f9f852ae0b4c5001b4a64bddf6b3298d725b70fcf9"
+        },
+        {
+          "label": "get_adapter L878",
+          "path": "src/requests/sessions.py",
+          "symbol": "get_adapter",
+          "line": 878,
+          "sha256": "a67dc4cbb634c496383ec5a16b282b9157e2eb5959b8fa46b09cc682f2cf8186"
+        },
+        {
+          "label": "get_adapter L881",
+          "path": "src/requests/sessions.py",
+          "symbol": "get_adapter",
+          "line": 881,
+          "sha256": "0a390268d5d32bda015c6c0470f2a500c27385e0ca6db16d34ca37d19d75acbd"
+        }
+      ]
+    },
+    {
+      "id": "p4-21",
+      "question": "Session.mount 如何确保长 URL 前缀优先匹配？",
+      "title": "Session.mount 如何确保长 URL 前缀优先",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "较短前缀移动到后面",
+      "targets": [
+        {
+          "label": "mount L893",
+          "path": "src/requests/sessions.py",
+          "symbol": "mount",
+          "line": 893,
+          "sha256": "8fac6fcc110b42333a5b1ad0c27092d172f739931898a6a63933863e3ddcabb4"
+        },
+        {
+          "label": "mount L894",
+          "path": "src/requests/sessions.py",
+          "symbol": "mount",
+          "line": 894,
+          "sha256": "c158c35bdf06af6a98bc0d2cf72b44d30a9dc8fd8defeca6f2852e5a585f0241"
+        },
+        {
+          "label": "mount L897",
+          "path": "src/requests/sessions.py",
+          "symbol": "mount",
+          "line": 897,
+          "sha256": "b2d5a1e4290eabf52708d7e0ddb2444772dc35b6b62b86b3cbcbf6fabec1bf08"
+        }
+      ]
+    },
+    {
+      "id": "p4-22",
+      "question": "关闭 Session 会处理哪些适配器？",
+      "title": "关闭 Session 会处理哪些适配器？",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "遍历全部关闭",
+      "targets": [
+        {
+          "label": "close L885",
+          "path": "src/requests/sessions.py",
+          "symbol": "close",
+          "line": 885,
+          "sha256": "e281710d75bd1d7d8eba199566a9b4579735a4e737a9570fe8d95dd3c21d7375"
+        },
+        {
+          "label": "close L886",
+          "path": "src/requests/sessions.py",
+          "symbol": "close",
+          "line": 886,
+          "sha256": "ea2150cc5786297e2e108fb4393aee1db352d7dd7f5da74d2a231c2cf25be05d"
+        }
+      ]
+    },
+    {
+      "id": "p4-23",
+      "question": "CaseInsensitiveDict 怎样保留原始键名又支持大小写无关查找？",
+      "title": "CaseInsensitiveDict 怎样保留原始键名",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "小写键存储原键和值",
+      "targets": [
+        {
+          "label": "__setitem__ L62",
+          "path": "src/requests/structures.py",
+          "symbol": "__setitem__",
+          "line": 62,
+          "sha256": "d73115a40a441eace4c1ab2b01caaf4ae538384d6244791e366e55063dc307a3"
+        },
+        {
+          "label": "__getitem__ L65",
+          "path": "src/requests/structures.py",
+          "symbol": "__getitem__",
+          "line": 65,
+          "sha256": "35979f0b79daa449844046756a61ec3410d53bb7384e1530d37227ad3e2c2f6c"
+        }
+      ]
+    },
+    {
+      "id": "p4-24",
+      "question": "CaseInsensitiveDict 比较相等时使用什么形式的键？",
+      "title": "CaseInsensitiveDict 比较相等时使用什",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "lower_items",
+      "targets": [
+        {
+          "label": "__eq__ L86",
+          "path": "src/requests/structures.py",
+          "symbol": "__eq__",
+          "line": 86,
+          "sha256": "1b21f93203ef31420cc39408549266db21749edb31129e09ced90d9cb05cfb3e"
+        }
+      ]
+    },
+    {
+      "id": "p4-25",
+      "question": "HTTPAdapter 默认连接池大小和重试次数分别多少？",
+      "title": "HTTPAdapter 默认连接池大小和重试次数分别多少",
+      "ref": "",
+      "split": "dev",
+      "probe": false,
+      "rubric": "10和0",
+      "targets": [
+        {
+          "label": "adapters L80",
+          "path": "src/requests/adapters.py",
+          "symbol": "adapters",
+          "line": 80,
+          "sha256": "b44b444094adcd8102d3618a8b81115c7b71c53bc882d1359847e59016c05adb"
+        },
+        {
+          "label": "adapters L81",
+          "path": "src/requests/adapters.py",
+          "symbol": "adapters",
+          "line": 81,
+          "sha256": "9bc7d2ab079fa2e7a67b335aab4726aeaa1d78d3487bb95966762a7eda9e4a2b"
+        }
+      ]
+    }
+  ]
+}

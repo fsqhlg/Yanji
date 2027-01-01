@@ -1,5 +1,6 @@
 """Score citations against fixed, commit-specific source lines after inference."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -26,10 +27,15 @@ def cases(data):
                     for p in parts.get((t["path"], t["symbol"]), [])
                     if p["start"] <= n <= p["end"]
                 ]
-                if (
-                    len(found) != 1
-                    or data["files"][found[0]["file"]]["lines"][n - 1].strip() != t["quote"].strip()
-                ):
+                if len(found) != 1:
+                    raise ValueError("评测标注与当前快照不一致。")
+                line = data["files"][found[0]["file"]]["lines"][n - 1].strip()
+                matches = (
+                    hashlib.sha256(line.encode()).hexdigest() == t["sha256"]
+                    if "sha256" in t
+                    else line == t["quote"].strip()
+                )
+                if not matches:
                     raise ValueError("评测标注与当前快照不一致。")
                 targets.append(dict(label=t["label"], ref=found[0]["id"], line=n))
             result.append(dict(case, targets=targets))

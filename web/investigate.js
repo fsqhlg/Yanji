@@ -102,6 +102,11 @@ export async function renderInvestigation(
           ${[2, 3, 4, 5, 6, 7].map((n) => `<option value="${n}" ${n === 4 ? 'selected' : ''}>${n} 次</option>`).join('')}
         </select></label>
       </div>
+      <label class="field">调查方式<select name="strategy">
+        <option value="adaptive">自适应 · 先检索，必要时追加调查</option>
+        <option value="classic">原版 · 多步调查</option>
+      </select></label>
+      <small>指定源码起点时沿用定点调查。云端每次调用仍需确认。</small>
       <small class="invNotice"></small>
       <div class="formrow"><small>问题和记录保存在本机</small><button type="submit" class="btn primary"></button></div>
     </form>
@@ -120,6 +125,7 @@ export async function renderInvestigation(
       question.value = previous.question;
       ref.value = hasRef(previous.ref) ? previous.ref : '';
       max_calls.value = String(previous.max_calls);
+      form.elements.strategy.value = previous.strategy || 'classic';
       model.value = 'local';
     }
     const notice = form.querySelector('.invNotice');
@@ -164,6 +170,7 @@ export async function renderInvestigation(
         const created = await api(path, {
           question: question.value.trim(),
           model: model.value,
+          strategy: form.elements.strategy.value,
           ref: ref.value,
           max_calls: Number(max_calls.value),
         });
@@ -274,6 +281,7 @@ export async function renderInvestigation(
         <div><small>累计用量</small><b>${x.tokens.toLocaleString()} tokens</b></div>
         <div><small>累计提示词</small><b>${x.prompt_bytes.toLocaleString()} 字节</b></div>
       </div>
+      ${x.route === 'direct' ? '<p class="small">自适应 · 根据首轮证据直接生成报告</p>' : x.route === 'investigate' ? '<p class="small">自适应 · 保留首轮证据并追加工具调查</p>' : ''}
       ${(x.recoveries || []).map(r => '<p class="small">第 ' + esc(r.call) + ' 次调用 · ' + esc(r.reason) + esc(r.action) + '</p>').join('')}
       ${x.message ? `<p class="${x.status === 'failed' ? 'danger' : 'small'}">${esc(x.message)}</p>` : ''}
       <div class="formrow">${hasRef(x.ref) ? btn('source', '起点 · ' + name(x.ref), 'code', x.ref, 'ref') : '<small>从问题搜索开始</small>'}
