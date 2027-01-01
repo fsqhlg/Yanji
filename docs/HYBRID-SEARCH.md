@@ -20,21 +20,14 @@
 
 运行 `python -m unittest tests.test_hybrid tests.test_adaptive tests.test_project_investigation`。测试使用模拟响应，覆盖预览一致性、异常分支、候选范围、拒答、跨文件补读和预算。实际模型评测应单列纯中文题、显式标识符题、实质错误和未答题，保留问题、提交与评分版本。
 
-## 云端接续记录
+## 五仓旧题回归
 
-旧版基线提交为 `60defa6c66bd1c30907a5317cf16eac195103c04`。本次新版冻结清单指纹为 `66fafe92dc9753978e80cc42f1f89f1e758ecdcb31afe9553fd2240cb434bfc7`，仅包含冻结当时的文件，追加的接续说明和 README 不计入指纹。
+旧版基线提交为 `60defa6c66bd1c30907a5317cf16eac195103c04`。此轮回归所用版本的冻结清单指纹为 `66fafe92dc9753978e80cc42f1f89f1e758ecdcb31afe9553fd2240cb434bfc7`，仅包含冻结当时的文件，追加的接续说明和 README 不计入指纹。
 
 DeepSeek Flash 在 Spring Petclinic、jsoup、Flask、Pydantic、Redux 共 30 道题中的完整正确数从 17 提高到 28，纯中文从 4/15 提高到 14/15。历史基线用了 74,905 Token，新版用了 111,670 Token。旧题参与过开发排错，只用于回归。题目由同一评测者编写和评分，未做独立人工复核。原始回答和数据库未公开。
 
-### 下一轮留出项目
+## 合并后的新仓库盲测
 
-以下快照已选定，还没有出题、调用模型或评分。评测期间保持两版代码不变。
+在上述回归之后，合并了 Java 调用点消歧、完整引文保留、模型响应校验、恢复时的模型别名绑定和 HTTP 总期限。补充的[路径报告测试](../tests/test_project_paths.py)同时核对证据不足时的拒答和由解析器提供的引文。
 
-| 项目 | 固定提交 |
-| --- | --- |
-| google/gson | e44a74aa314719656369f5f6773fe0d358f8a8cd |
-| pallets/click | fb0a8e1a6283e5267478120a6cc0a01909fff3b0 |
-| axios/axios | e9c14fc86c19d0ae803f6b4f0cb318e6c94b1787 |
-| immerjs/immer | 06364d1444eb72619418154391762dc589c65890 |
-
-云端使用两个独立工作目录，安装项目依赖和上面的向量模型，从云端密钥配置读取 `DEEPSEEK_API_KEY`。先从原始文件独立编写中文题和标识符题，锁定答案、行号和评分规则。再分别调用两版 `scripts.cross_probe.investigate`，使用 adaptive 策略、无起始片段、相同模型和每题最多 4 次调用。现有 cross_probe 命令行仅包含历史题集，新题需单独准备运行脚本。打乱两组答案顺序后判分，锁定评分再解盲。失败保留在分母中，不因结果改题。单列纯中文、引用覆盖、错误、拒答和 Token。
+[四仓盲测报告](HOLDOUT-02.md)记录了合并版在 Gson、Click、Axios、Immer 上的表现。这 24 道新题与上面的 30 道回归题分别统计。可在仓库根目录运行 `python -m scripts.holdout_report` 离线核对评分汇总。

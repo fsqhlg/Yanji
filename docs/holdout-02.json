@@ -1,0 +1,818 @@
+{
+  "model": "deepseek-flash",
+  "strategy": "adaptive",
+  "max_calls": 4,
+  "baseline": "60defa6c66bd1c30907a5317cf16eac195103c04",
+  "merged": "91d40d6061e2f3e982cf60779d81d9b73b491ede",
+  "protocol_sha256": "d4a7ea1488bb777b2abf1b115674877651cb1573f8b711afedb1fdf5fc4cc71d",
+  "grades_sha256": "0bf943d6ab64168312b11078a91b7e885f61121138593f1f190366ac3a18a62b",
+  "repos": [
+    {
+      "repo": "google/gson",
+      "sha": "e44a74aa314719656369f5f6773fe0d358f8a8cd"
+    },
+    {
+      "repo": "pallets/click",
+      "sha": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0"
+    },
+    {
+      "repo": "axios/axios",
+      "sha": "e9c14fc86c19d0ae803f6b4f0cb318e6c94b1787"
+    },
+    {
+      "repo": "immerjs/immer",
+      "sha": "06364d1444eb72619418154391762dc589c65890"
+    }
+  ],
+  "cases": [
+    {
+      "id": "H01",
+      "repo": "google/gson",
+      "style": "natural",
+      "question": "把一个数组当成单个字符串取值，空数组、只有一个元素、两个元素时分别怎样处理？",
+      "rubric": "仅一个元素时委托该元素取字符串，空和两个元素都抛 IllegalStateException。",
+      "targets": [
+        "gson/src/main/java/com/google/gson/JsonArray.java#L266",
+        "gson/src/main/java/com/google/gson/JsonArray.java#L237",
+        "gson/src/main/java/com/google/gson/JsonArray.java#L238",
+        "gson/src/main/java/com/google/gson/JsonArray.java#L240"
+      ],
+      "baseline": {
+        "grade": "P",
+        "cited": [
+          1
+        ],
+        "calls": 2,
+        "tokens": 2213,
+        "seconds": 4.422
+      },
+      "merged": {
+        "grade": "P",
+        "cited": [
+          2,
+          3,
+          4
+        ],
+        "calls": 3,
+        "tokens": 5180,
+        "seconds": 7.375
+      }
+    },
+    {
+      "id": "H02",
+      "repo": "google/gson",
+      "style": "natural",
+      "question": "把基本值转成布尔值时，已经是布尔类型和其他类型分别走什么逻辑？",
+      "rubric": "布尔值直接返回，其他值先取字符串再交给 Boolean.parseBoolean 解析。",
+      "targets": [
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java#L139",
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java#L140",
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java#L143"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 2,
+        "tokens": 1383,
+        "seconds": 5.265
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 3,
+        "tokens": 4691,
+        "seconds": 6.063
+      }
+    },
+    {
+      "id": "H03",
+      "repo": "google/gson",
+      "style": "natural",
+      "question": "给对象添加一个字符串属性，值是空引用时会不会把键删掉？值非空时又包装成什么？",
+      "rubric": "空引用保留键并存 JsonNull 单例，非空字符串包装为 JsonPrimitive。",
+      "targets": [
+        "gson/src/main/java/com/google/gson/JsonObject.java#L94",
+        "gson/src/main/java/com/google/gson/JsonObject.java#L70"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 2,
+        "tokens": 2723,
+        "seconds": 3.86
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2
+        ],
+        "calls": 3,
+        "tokens": 5017,
+        "seconds": 5.016
+      }
+    },
+    {
+      "id": "H04",
+      "repo": "google/gson",
+      "style": "natural",
+      "question": "深拷贝一个只含基本值的非空数组，数组本身和各个基本值会分别复用原来的对象吗？",
+      "rubric": "新建数组并逐个深拷贝，基本值的深拷贝返回自身。",
+      "targets": [
+        "gson/src/main/java/com/google/gson/JsonArray.java#L71",
+        "gson/src/main/java/com/google/gson/JsonArray.java#L73",
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java#L119"
+      ],
+      "baseline": {
+        "grade": "P",
+        "cited": [
+          2
+        ],
+        "calls": 2,
+        "tokens": 1482,
+        "seconds": 4.313
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 3,
+        "tokens": 4233,
+        "seconds": 4.921
+      }
+    },
+    {
+      "id": "H05",
+      "repo": "google/gson",
+      "style": "symbol",
+      "question": "JsonPrimitive.getAsNumber 遇到数字、字符串和布尔值分别怎么处理？",
+      "rubric": "数字直接返回，字符串包装为 LazilyParsedNumber，布尔值抛 UnsupportedOperationException。",
+      "targets": [
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java#L165",
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java#L167",
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java#L169"
+      ],
+      "baseline": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 1,
+        "tokens": 1126,
+        "seconds": 3.438
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 1,
+        "tokens": 1362,
+        "seconds": 2.079
+      }
+    },
+    {
+      "id": "H06",
+      "repo": "google/gson",
+      "style": "symbol",
+      "question": "调用 GsonBuilder.setDateFormat(int, int) 后，两个样式怎么处理？先前的自定义格式串会保留吗？",
+      "rubric": "分别检查并设置日期样式和时间样式，将格式串置空。",
+      "targets": [
+        "gson/src/main/java/com/google/gson/GsonBuilder.java#L698",
+        "gson/src/main/java/com/google/gson/GsonBuilder.java#L699",
+        "gson/src/main/java/com/google/gson/GsonBuilder.java#L700"
+      ],
+      "baseline": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 3,
+        "tokens": 4182,
+        "seconds": 5.375
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 3,
+        "tokens": 4586,
+        "seconds": 5.141
+      }
+    },
+    {
+      "id": "H07",
+      "repo": "pallets/click",
+      "style": "natural",
+      "question": "同一个命令上下文嵌套进入两次，内层退出时会直接清理资源吗？每次退出都从上下文栈弹出吗？",
+      "rubric": "深度每次增减，减至零才执行资源清理，正常退出每层都弹栈。",
+      "targets": [
+        "src/click/core.py#L565",
+        "src/click/core.py#L575",
+        "src/click/core.py#L577",
+        "src/click/core.py#L578",
+        "src/click/core.py#L579"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [
+          5
+        ],
+        "calls": 4,
+        "tokens": 2561,
+        "seconds": 6.235
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "calls": 3,
+        "tokens": 3753,
+        "seconds": 5.015
+      }
+    },
+    {
+      "id": "H08",
+      "repo": "pallets/click",
+      "style": "natural",
+      "question": "确保上下文有指定类型的对象时，当前和上级都有匹配对象会取哪一个？整条链都没有时新对象放哪里？",
+      "rubric": "从当前向上找最近匹配，优先当前，均无则创建实例赋给当前上下文对象。",
+      "targets": [
+        "src/click/core.py#L760",
+        "src/click/core.py#L763",
+        "src/click/core.py#L771",
+        "src/click/core.py#L773"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 2,
+        "tokens": 1470,
+        "seconds": 3.938
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 3,
+        "tokens": 3666,
+        "seconds": 4.328
+      }
+    },
+    {
+      "id": "H09",
+      "repo": "pallets/click",
+      "style": "natural",
+      "question": "把当前命令参数转发给另一个命令，显式传入的同名关键字会被覆盖吗？缺少的参数怎么补？",
+      "rubric": "显式值优先，只用当前上下文参数填缺项，再调用目标命令。",
+      "targets": [
+        "src/click/core.py#L937",
+        "src/click/core.py#L938",
+        "src/click/core.py#L939",
+        "src/click/core.py#L941"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 2,
+        "tokens": 2887,
+        "seconds": 3.375
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 3,
+        "tokens": 4283,
+        "seconds": 6.078
+      }
+    },
+    {
+      "id": "H10",
+      "repo": "pallets/click",
+      "style": "natural",
+      "question": "通过命令上下文主动带退出码结束程序，资源清理和退出信号谁在前？默认退出码是多少？",
+      "rubric": "先 close，再抛出带退出码的 Exit，默认码为 0。",
+      "targets": [
+        "src/click/core.py#L834",
+        "src/click/core.py#L841",
+        "src/click/core.py#L842"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 2,
+        "tokens": 2538,
+        "seconds": 4.641
+      },
+      "merged": {
+        "grade": "P",
+        "cited": [
+          2,
+          3
+        ],
+        "calls": 3,
+        "tokens": 3782,
+        "seconds": 5.156
+      }
+    },
+    {
+      "id": "H11",
+      "repo": "pallets/click",
+      "style": "symbol",
+      "question": "Context.lookup_default 在默认表中读到 UNSET 时返回什么？call=False 遇到可调用值会执行它吗？",
+      "rubric": "UNSET 视为未设置，返回 None，call=False 不调用，原样返回可调用对象。",
+      "targets": [
+        "src/click/core.py#L787",
+        "src/click/core.py#L810",
+        "src/click/core.py#L811",
+        "src/click/core.py#L817",
+        "src/click/core.py#L820"
+      ],
+      "baseline": {
+        "grade": "X",
+        "cited": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "calls": 1,
+        "tokens": 1255,
+        "seconds": 2.437
+      },
+      "merged": {
+        "grade": "X",
+        "cited": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "calls": 1,
+        "tokens": 1475,
+        "seconds": 2.172
+      }
+    },
+    {
+      "id": "H12",
+      "repo": "pallets/click",
+      "style": "symbol",
+      "question": "Group.resolve_command 初次未命中且配置了 token_normalize_func 会怎样重试？仍然未命中且 resilient_parsing 开启时返回什么？",
+      "rubric": "规范化名称后再次查找，仍失败时返回两个 None 与跳过首项的剩余参数。",
+      "targets": [
+        "src/click/core.py#L2511",
+        "src/click/core.py#L2512",
+        "src/click/core.py#L2513",
+        "src/click/core.py#L2517"
+      ],
+      "baseline": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 2,
+        "tokens": 3079,
+        "seconds": 3.484
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 2,
+        "tokens": 3268,
+        "seconds": 3.125
+      }
+    },
+    {
+      "id": "H13",
+      "repo": "axios/axios",
+      "style": "natural",
+      "question": "请求地址本身已有查询串和井号片段，追加非空查询参数时井号部分怎么处理？新参数用什么符号连接？",
+      "rubric": "删除井号及其后片段，已有查询串时使用 & 连接。",
+      "targets": [
+        "lib/helpers/buildURL.js#L59",
+        "lib/helpers/buildURL.js#L63",
+        "lib/helpers/buildURL.js#L65"
+      ],
+      "baseline": {
+        "grade": "X",
+        "cited": [],
+        "calls": 2,
+        "tokens": 4038,
+        "seconds": 3.984
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 3,
+        "tokens": 4301,
+        "seconds": 5.375
+      }
+    },
+    {
+      "id": "H14",
+      "repo": "axios/axios",
+      "style": "natural",
+      "question": "在遍历拦截器的回调中移除还没访问的尾部拦截器，它还会被调用吗？数组会立即缩短吗？",
+      "rubric": "槽位置空并跳过，遍历期间不立即缩短，最外层遍历结束后修剪尾部。",
+      "targets": [
+        "lib/core/InterceptorManager.js#L132",
+        "lib/core/InterceptorManager.js#L135",
+        "lib/core/InterceptorManager.js#L136",
+        "lib/core/InterceptorManager.js#L173",
+        "lib/core/InterceptorManager.js#L180"
+      ],
+      "baseline": {
+        "grade": "X",
+        "cited": [],
+        "calls": 2,
+        "tokens": 3512,
+        "seconds": 3.406
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "calls": 3,
+        "tokens": 4490,
+        "seconds": 7.219
+      }
+    },
+    {
+      "id": "H15",
+      "repo": "axios/axios",
+      "style": "natural",
+      "question": "响应状态码为四百零四，如果没提供状态校验函数和校验函数明确拒绝，分别走成功还是失败？失败对应哪类错误码？",
+      "rubric": "无校验函数直接成功，校验拒绝则失败，404 对应 ERR_BAD_REQUEST。",
+      "targets": [
+        "lib/core/settle.js#L16",
+        "lib/core/settle.js#L17",
+        "lib/core/settle.js#L19",
+        "lib/core/settle.js#L21"
+      ],
+      "baseline": {
+        "grade": "X",
+        "cited": [],
+        "calls": 2,
+        "tokens": 3754,
+        "seconds": 3.485
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 3,
+        "tokens": 4422,
+        "seconds": 5.562
+      }
+    },
+    {
+      "id": "H16",
+      "repo": "axios/axios",
+      "style": "natural",
+      "question": "适配器成功后执行响应转换，转换函数运行期间能否通过配置对象读到本次响应？转换抛错时临时字段是否会留下？",
+      "rubric": "转换前将响应暂挂在配置上，finally 删除，抛错也不会留下。",
+      "targets": [
+        "lib/core/dispatchRequest.js#L110",
+        "lib/core/dispatchRequest.js#L112",
+        "lib/core/dispatchRequest.js#L113",
+        "lib/core/dispatchRequest.js#L114"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 2,
+        "tokens": 3492,
+        "seconds": 3.218
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 3,
+        "tokens": 5402,
+        "seconds": 7.641
+      }
+    },
+    {
+      "id": "H17",
+      "repo": "axios/axios",
+      "style": "symbol",
+      "question": "dispatchRequest 的请求转换和适配器成功后的响应转换，分别在取消检查之前还是之后执行？",
+      "rubric": "请求前先检查取消再转换，适配器成功后也先检查取消再转换响应。",
+      "targets": [
+        "lib/core/dispatchRequest.js#L73",
+        "lib/core/dispatchRequest.js#L78",
+        "lib/core/dispatchRequest.js#L103",
+        "lib/core/dispatchRequest.js#L112"
+      ],
+      "baseline": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 1,
+        "tokens": 1510,
+        "seconds": 2.438
+      },
+      "merged": {
+        "grade": "X",
+        "cited": [
+          2,
+          4
+        ],
+        "calls": 1,
+        "tokens": 1791,
+        "seconds": 2.906
+      }
+    },
+    {
+      "id": "H18",
+      "repo": "axios/axios",
+      "style": "symbol",
+      "question": "buildFullPath 收到合法绝对地址，配置了 baseURL 时，allowAbsoluteUrls 为 true 与 false 有何区别？",
+      "rubric": "true 时直接返回原绝对地址，false 时与 baseURL 调用 combineURLs 合并。",
+      "targets": [
+        "lib/core/buildFullPath.js#L82",
+        "lib/core/buildFullPath.js#L84",
+        "lib/core/buildFullPath.js#L86"
+      ],
+      "baseline": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 1,
+        "tokens": 1531,
+        "seconds": 2.594
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 1,
+        "tokens": 1756,
+        "seconds": 2.687
+      }
+    },
+    {
+      "id": "H19",
+      "repo": "immerjs/immer",
+      "style": "natural",
+      "question": "处理可生成草稿的对象时，用户的修改函数抛错和正常返回，在清理作用域时分别走哪个分支？",
+      "rubric": "在 finally 中，异常撤销作用域，正常返回则离开作用域。",
+      "targets": [
+        "src/core/immerClass.ts#L108",
+        "src/core/immerClass.ts#L110",
+        "src/core/immerClass.ts#L112",
+        "src/core/immerClass.ts#L114",
+        "src/core/immerClass.ts#L115"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 3,
+        "tokens": 5637,
+        "seconds": 3.469
+      },
+      "merged": {
+        "grade": "N",
+        "cited": [],
+        "calls": 3,
+        "tokens": 4087,
+        "seconds": 5.391
+      }
+    },
+    {
+      "id": "H20",
+      "repo": "immerjs/immer",
+      "style": "natural",
+      "question": "应用一串补丁时，如果中间有多次替换根对象的操作，会用哪一次作为新基础？之前的补丁还执行吗？",
+      "rubric": "从后往前找最后一次根替换，以该值为基础，只继续应用之后的补丁。",
+      "targets": [
+        "src/core/immerClass.ts#L216",
+        "src/core/immerClass.ts#L218",
+        "src/core/immerClass.ts#L219",
+        "src/core/immerClass.ts#L226"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 2,
+        "tokens": 1560,
+        "seconds": 3.907
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 3,
+        "tokens": 5403,
+        "seconds": 4.156
+      }
+    },
+    {
+      "id": "H21",
+      "repo": "immerjs/immer",
+      "style": "natural",
+      "question": "手动创建草稿时，传进来的对象已经是草稿，会不会直接沿用它？新草稿怎样标识是手动创建的？",
+      "rubric": "先取当前快照再创建新代理，在草稿状态上将 isManual_ 设为真。",
+      "targets": [
+        "src/core/immerClass.ts#L161",
+        "src/core/immerClass.ts#L163",
+        "src/core/immerClass.ts#L164"
+      ],
+      "baseline": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 2,
+        "tokens": 3305,
+        "seconds": 3.344
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3
+        ],
+        "calls": 3,
+        "tokens": 4290,
+        "seconds": 5.078
+      }
+    },
+    {
+      "id": "H22",
+      "repo": "immerjs/immer",
+      "style": "natural",
+      "question": "修改了根草稿后又返回一个不同的新对象，最终处理时允许两者同时生效吗？先做什么再报错？",
+      "rubric": "不允许，识别替换并发现草稿已修改，先撤销作用域再报错。",
+      "targets": [
+        "src/core/finalize.ts#L34",
+        "src/core/finalize.ts#L37",
+        "src/core/finalize.ts#L38",
+        "src/core/finalize.ts#L39"
+      ],
+      "baseline": {
+        "grade": "N",
+        "cited": [],
+        "calls": 3,
+        "tokens": 5601,
+        "seconds": 3.797
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "calls": 3,
+        "tokens": 5342,
+        "seconds": 5.375
+      }
+    },
+    {
+      "id": "H23",
+      "repo": "immerjs/immer",
+      "style": "symbol",
+      "question": "original(value) 对非草稿会怎么处理？传入草稿时取状态中的哪一项？",
+      "rubric": "非草稿触发错误，草稿返回 DRAFT_STATE 下的 base_。",
+      "targets": [
+        "src/utils/common.ts#L85",
+        "src/utils/common.ts#L86"
+      ],
+      "baseline": {
+        "grade": "A",
+        "cited": [
+          1,
+          2
+        ],
+        "calls": 1,
+        "tokens": 1076,
+        "seconds": 1.875
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2
+        ],
+        "calls": 1,
+        "tokens": 1267,
+        "seconds": 1.562
+      }
+    },
+    {
+      "id": "H24",
+      "repo": "immerjs/immer",
+      "style": "symbol",
+      "question": "freeze(obj, deep) 默认是否深度冻结？明确 deep=true 且根对象浅冻结成功后，用递归还是显式栈遍历子对象？",
+      "rubric": "默认浅冻结，开启深冻结后使用显式栈逐个处理。",
+      "targets": [
+        "src/utils/common.ts#L327",
+        "src/utils/common.ts#L328",
+        "src/utils/common.ts#L331",
+        "src/utils/common.ts#L333",
+        "src/utils/common.ts#L335"
+      ],
+      "baseline": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "calls": 2,
+        "tokens": 2763,
+        "seconds": 2.39
+      },
+      "merged": {
+        "grade": "A",
+        "cited": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "calls": 2,
+        "tokens": 3087,
+        "seconds": 3.282
+      }
+    }
+  ]
+}
