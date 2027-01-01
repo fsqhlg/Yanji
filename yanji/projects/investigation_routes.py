@@ -11,7 +11,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import adaptive, deepseek, engine, investigation, investigation_bench, review_routes
+from . import adaptive, deepseek, engine, hybrid, investigation, investigation_bench, review_routes
 
 ACTIVE = ("running", "pausing")
 
@@ -207,7 +207,15 @@ class Investigations:
         try:
             route = "classic"
             steps = []
-            if req.strategy == "adaptive" and not req.ref:
+            translate = (
+                req.strategy == "adaptive"
+                and not req.ref
+                and hybrid.needs_translation(req.question)
+            )
+            if translate:
+                steps = [hybrid.catalog(data, req.question)]
+                route = "investigate"
+            elif req.strategy == "adaptive" and not req.ref:
                 steps, confident = adaptive.initial(data, req.question)
                 route = "direct" if confident else "investigate"
             if not steps:
@@ -234,6 +242,10 @@ class Investigations:
             report=None,
             preview=None,
         )
+        if translate:
+            run["phase"] = "rewrite"
+        if route in ("direct", "investigate"):
+            run["assess"] = True
         with self.transaction() as db:
             if not db.execute("SELECT 1 FROM projects WHERE id=?", (pid,)).fetchone():
                 raise HTTPException(404, "项目已移除。")
@@ -319,7 +331,10 @@ class Investigations:
                 except deepseek.InvalidOutput as exc:
                     if run["calls"] >= run["max_calls"]:
                         raise
-                    if req.evidence is not None:
+                    if run.get("phase"):
+                        hybrid.recover(run, self.store.get(pid))
+                        action = "退回本地候选，证据不足时停止回答"
+                    elif req.evidence is not None:
                         if run.get("route") in ("direct", "investigate") and run.get(
                             "report_retry"
                         ):

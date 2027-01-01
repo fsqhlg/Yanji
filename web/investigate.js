@@ -103,10 +103,10 @@ export async function renderInvestigation(
         </select></label>
       </div>
       <label class="field">调查方式<select name="strategy">
-        <option value="adaptive">自适应 · 先检索，必要时追加调查</option>
+        <option value="adaptive">自适应 · 中文检索、核对实现与证据</option>
         <option value="classic">原版 · 多步调查</option>
       </select></label>
-      <small>指定源码起点时沿用定点调查。云端每次调用仍需确认。</small>
+      <small>纯中文问题会先转换检索词，再从候选方法中核对实现。指定源码起点时沿用定点调查。云端每次调用仍需确认。</small>
       <small class="invNotice"></small>
       <div class="formrow"><small>问题和记录保存在本机</small><button type="submit" class="btn primary"></button></div>
     </form>
@@ -282,6 +282,8 @@ export async function renderInvestigation(
         <div><small>累计提示词</small><b>${x.prompt_bytes.toLocaleString()} 字节</b></div>
       </div>
       ${x.route === 'direct' ? '<p class="small">自适应 · 根据首轮证据直接生成报告</p>' : x.route === 'investigate' ? '<p class="small">自适应 · 保留首轮证据并追加工具调查</p>' : ''}
+      ${x.phase === 'rewrite' ? '<p class="small">准备根据符号目录改写查询，关键词只用于本地检索。</p>' : x.phase === 'select' ? '<p class="small">准备判断哪些候选包含实现。无匹配时将停止作答。</p>' : ''}
+      ${x.report?.support ? '<p class="small">证据判断 · ' + esc(({grounded:'已提供支持引文，仍需核对',partial:'仅能确认部分结论',insufficient:'证据不足，已停止推断'})[x.report.support] || '') + '</p>' : ''}
       ${(x.recoveries || []).map(r => '<p class="small">第 ' + esc(r.call) + ' 次调用 · ' + esc(r.reason) + esc(r.action) + '</p>').join('')}
       ${x.message ? `<p class="${x.status === 'failed' ? 'danger' : 'small'}">${esc(x.message)}</p>` : ''}
       <div class="formrow">${hasRef(x.ref) ? btn('source', '起点 · ' + name(x.ref), 'code', x.ref, 'ref') : '<small>从问题搜索开始</small>'}

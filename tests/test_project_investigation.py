@@ -321,9 +321,16 @@ class InvestigationAPI(unittest.TestCase):
 
     def test_adaptive_direct_preview_and_retry_preserve_scope(self):
         os.environ["DEEPSEEK_API_KEY"] = KEY
-        self.responses = [dict(report("E1"), answer="会。实际上不会触发。"), report("E1")]
+        self.responses = [
+            dict(report("E1"), answer="会。实际上不会触发。", support="grounded"),
+            dict(report("E1"), support="grounded"),
+        ]
         state = self.start(
-            question="relay 在 ready 时做什么？", ref="", strategy="adaptive", model=MODEL, max_calls=4
+            question="relay 在 ready 时做什么？",
+            ref="",
+            strategy="adaptive",
+            model=MODEL,
+            max_calls=4,
         )
         self.assertEqual(state["route"], "direct")
         self.assertNotIn("private-focus", str(state["preview"]))
@@ -339,6 +346,32 @@ class InvestigationAPI(unittest.TestCase):
         self.assertEqual(
             done["report"]["findings"][0]["anchors"][0], state["steps"][1]["anchors"][0]
         )
+
+    def test_chinese_three_previews_scoped_and_abstains(self):
+        os.environ["DEEPSEEK_API_KEY"] = KEY
+        self.responses = [
+            dict(symbols=["relay"], terms=["ack", "ready"]),
+            dict(refs=[self.ref]),
+            dict(report("E1"), answer="错误推测", support="insufficient"),
+        ]
+        first = self.start(
+            question="投递前需要准备好吗？", ref="", strategy="adaptive", model=MODEL, max_calls=4
+        )
+        self.assertEqual(first["phase"], "rewrite")
+        self.assertFalse(self.cloud)
+        self.control(first, "confirm")
+        second = self.wait("preview")
+        self.assertEqual(second["phase"], "select")
+        self.control(second, "confirm")
+        third = self.wait("preview")
+        self.assertNotIn("phase", third)
+        self.assertIn("ack()", str(third["preview"]))
+        self.control(third, "confirm")
+        done = self.wait()
+        self.assertEqual(done["report"]["support"], "insufficient")
+        self.assertNotIn("错误推测", str(done))
+        self.assertEqual(self.cloud, [x["preview"] for x in (first, second, third)])
+        self.assertNotIn("private-", str(self.cloud))
 
     def test_cloud_two_approvals_exact_bodies_no_secrets(self):
         self.responses = [choice(), report(f"{self.ref}:4")]
